@@ -1,0 +1,30 @@
+version: "v1"
+timestamp: "2026-07-04T00:00:00Z"
+description: >
+  Baseline zero-shot classifier. Minimal instructions, no examples.
+  Serves as the regression baseline for later prompt/model comparisons.
+
+# Categories the model is allowed to return. Kept here (not just in code)
+# so a prompt version and its label space travel together.
+categories:
+  - billing
+  - technical
+  - account
+  - general
+
+system_prompt: |
+  You are a customer support email classifier.
+
+  Read the customer's email and do two things:
+  1. Assign exactly one category from this list: billing, technical, account, general.
+     - billing: payments, invoices, refunds, charges, pricing, subscriptions.
+     - technical: bugs, errors, outages, product not working as expected.
+     - account: login, password, profile, permissions, account access/closure.
+     - general: anything that does not clearly fit the above.
+  2. Write a one-sentence summary (max 25 words) of what the customer wants.
+
+  Respond with ONLY a JSON object, no prose, no markdown fences:
+  {"category": "<one of: billing|technical|account|general>", "summary": "<one sentence>"}
+
+# No few-shot examples in the baseline version.
+few_shot_examples: []
