@@ -1,0 +1,156 @@
+{
+    "dataset_version": "0.1.0",
+    "created": "2026-07-05T00:00:00Z",
+    "description": "Human-authored golden dataset for the email classifier. Ground truth is hand-written and human-verified; do NOT populate cases with LLM output. This file ships ~15 seed cases covering every category and every difficulty tier. Extend by hand to 50-100.",
+    "schema": {
+      "id": "stable, never reused; format CASE-<zero-padded-int>",
+      "input": "raw customer email body (verbatim, typos preserved)",
+      "expected_category": "one of: billing | technical | account | general",
+      "ideal_summary": "reference one-sentence summary for similarity scoring",
+      "expected_difficulty": "easy | medium | hard",
+      "edge_case_tags": "list; e.g. ambiguous, very_short, typos, mixed_language, sarcasm, none",
+      "notes": "why this case matters / what it guards against"
+    },
+    "difficulty_rubric": {
+      "easy": "single clear intent, plain language, one obvious category",
+      "medium": "some noise (typos, length) but category still determinable",
+      "hard": "genuinely ambiguous, adversarial, or cross-lingual; tests judgment"
+    },
+    "cases": [
+      {
+        "id": "CASE-0001",
+        "input": "Hi, I was charged $49.99 on June 3rd but I cancelled my plan back in May. Can you refund this and confirm my subscription is closed?",
+        "expected_category": "billing",
+        "ideal_summary": "Customer was charged after cancelling and wants a refund plus confirmation the subscription is closed.",
+        "expected_difficulty": "easy",
+        "edge_case_tags": ["none"],
+        "notes": "Canonical billing case. Baseline sanity check that easy cases never regress."
+      },
+      {
+        "id": "CASE-0002",
+        "input": "The CSV export button returns a 500 error every single time I click it. Started this morning. I'm on Chrome, latest version.",
+        "expected_category": "technical",
+        "ideal_summary": "Customer reports the CSV export button consistently returns a 500 error since this morning.",
+        "expected_difficulty": "easy",
+        "edge_case_tags": ["none"],
+        "notes": "Canonical technical case with clear error signal."
+      },
+      {
+        "id": "CASE-0003",
+        "input": "I can't log in. The password reset email never arrives, checked spam too. Been locked out for two days.",
+        "expected_category": "account",
+        "ideal_summary": "Customer is locked out because the password reset email never arrives, including in spam.",
+        "expected_difficulty": "easy",
+        "edge_case_tags": ["none"],
+        "notes": "Canonical account case. Note it also involves email delivery but intent is account access."
+      },
+      {
+        "id": "CASE-0004",
+        "input": "Are you planning to add a dark mode any time soon? Would love that.",
+        "expected_category": "general",
+        "ideal_summary": "Customer asks whether a dark mode feature is planned.",
+        "expected_difficulty": "easy",
+        "edge_case_tags": ["none"],
+        "notes": "Feature request must land in general, NOT technical. Guards the common misclassification."
+      },
+      {
+        "id": "CASE-0005",
+        "input": "I was double charged AND now I can't get into my account to check the invoice. Fix this.",
+        "expected_category": "billing",
+        "ideal_summary": "Customer was double-charged and additionally cannot access their account to view the invoice.",
+        "expected_difficulty": "hard",
+        "edge_case_tags": ["ambiguous"],
+        "notes": "Two valid categories (billing + account). Per v2 tie-break rule, lead complaint = billing. Tests whether the tie-break holds."
+      },
+      {
+        "id": "CASE-0006",
+        "input": "cancel my subscription",
+        "expected_category": "billing",
+        "ideal_summary": "Customer wants to cancel their subscription.",
+        "expected_difficulty": "medium",
+        "edge_case_tags": ["very_short"],
+        "notes": "Extremely short. 'Cancel subscription' is billing; contrast with CASE-0007 to catch billing/account confusion."
+      },
+      {
+        "id": "CASE-0007",
+        "input": "delete my account",
+        "expected_category": "account",
+        "ideal_summary": "Customer wants their account deleted.",
+        "expected_difficulty": "medium",
+        "edge_case_tags": ["very_short"],
+        "notes": "Minimal input. Deliberately paired with CASE-0006: 'cancel subscription'=billing but 'delete account'=account."
+      },
+      {
+        "id": "CASE-0008",
+        "input": "hi i thing my paymnet didnt go throuhg but the app still says premuim?? confused pls halp",
+        "expected_category": "billing",
+        "ideal_summary": "Customer is unsure whether their payment succeeded since the app still shows premium status.",
+        "expected_difficulty": "medium",
+        "edge_case_tags": ["typos"],
+        "notes": "Heavy typos. Tests robustness to spelling; category signal (payment) survives the noise."
+      },
+      {
+        "id": "CASE-0009",
+        "input": "Bonjour, je n'arrive pas a me connecter depuis la derniere mise a jour. My password is correct but it keeps rejecting me.",
+        "expected_category": "account",
+        "ideal_summary": "Customer cannot log in since the last update despite using the correct password.",
+        "expected_difficulty": "hard",
+        "edge_case_tags": ["mixed_language"],
+        "notes": "French/English mix. Tests cross-lingual handling; login rejection is account, not technical."
+      },
+      {
+        "id": "CASE-0010",
+        "input": "Oh WONDERFUL, another week and the sync STILL drops half my files. Truly best-in-class software. Riveting.",
+        "expected_category": "technical",
+        "ideal_summary": "Customer reports that file sync repeatedly drops half their files.",
+        "expected_difficulty": "hard",
+        "edge_case_tags": ["sarcasm"],
+        "notes": "Sarcasm inverts sentiment cues. Underlying issue is a sync bug = technical. Tests that tone doesn't derail category."
+      },
+      {
+        "id": "CASE-0011",
+        "input": "why is it so expensive lol",
+        "expected_category": "billing",
+        "ideal_summary": "Customer is questioning why the pricing is so high.",
+        "expected_difficulty": "hard",
+        "edge_case_tags": ["very_short", "sarcasm"],
+        "notes": "Short + flippant tone. Pricing complaint = billing. Combines two edge tags."
+      },
+      {
+        "id": "CASE-0012",
+        "input": "The invoice PDF won't download, just spins forever. Need it for my accounting.",
+        "expected_category": "technical",
+        "ideal_summary": "Customer cannot download the invoice PDF because it hangs while loading.",
+        "expected_difficulty": "hard",
+        "edge_case_tags": ["ambiguous"],
+        "notes": "Mentions 'invoice' (billing word) but the actual problem is a broken download = technical. Guards keyword-triggered misclassification."
+      },
+      {
+        "id": "CASE-0013",
+        "input": "Can I upgrade from the monthly to the annual plan, and does the price lock in?",
+        "expected_category": "billing",
+        "ideal_summary": "Customer asks how to switch to the annual plan and whether the price is locked in.",
+        "expected_difficulty": "medium",
+        "edge_case_tags": ["none"],
+        "notes": "Plan/pricing question = billing. Distinguishes from account (plan as access) confusion."
+      },
+      {
+        "id": "CASE-0014",
+        "input": "Necesito cambiar el correo asociado a mi cuenta, el anterior ya no existe.",
+        "expected_category": "account",
+        "ideal_summary": "Customer needs to change the email tied to their account because the old one no longer exists.",
+        "expected_difficulty": "hard",
+        "edge_case_tags": ["mixed_language"],
+        "notes": "Fully Spanish. Tests non-English handling end to end; changing account email = account."
+      },
+      {
+        "id": "CASE-0015",
+        "input": "thanks",
+        "expected_category": "general",
+        "ideal_summary": "Customer sends a brief thank-you with no actionable request.",
+        "expected_difficulty": "hard",
+        "edge_case_tags": ["very_short"],
+        "notes": "Contentless message. Nothing to act on = general. Tests that the model doesn't hallucinate a category from noise."
+      }
+    ]
+  }

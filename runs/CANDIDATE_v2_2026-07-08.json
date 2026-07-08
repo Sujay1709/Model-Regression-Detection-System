@@ -1,0 +1,1621 @@
+{
+  "run_timestamp": "2026-07-08T08:50:32.835884+00:00",
+  "prompt_version": "v2",
+  "model": "gemini-2.5-flash",
+  "dataset_version": "0.2.0",
+  "n_cases": 75,
+  "aggregate": {
+    "category_accuracy": 0.9733333333333334,
+    "macro_f1": 0.9702696973310393,
+    "mean_summary_similarity": 0.9362164082444265,
+    "passed_ids": [
+      "CASE-0001",
+      "CASE-0002",
+      "CASE-0003",
+      "CASE-0004",
+      "CASE-0005",
+      "CASE-0006",
+      "CASE-0007",
+      "CASE-0008",
+      "CASE-0009",
+      "CASE-0010",
+      "CASE-0011",
+      "CASE-0013",
+      "CASE-0014",
+      "CASE-0015",
+      "CASE-0016",
+      "CASE-0017",
+      "CASE-0018",
+      "CASE-0019",
+      "CASE-0020",
+      "CASE-0021",
+      "CASE-0022",
+      "CASE-0023",
+      "CASE-0024",
+      "CASE-0025",
+      "CASE-0026",
+      "CASE-0027",
+      "CASE-0028",
+      "CASE-0029",
+      "CASE-0030",
+      "CASE-0031",
+      "CASE-0032",
+      "CASE-0033",
+      "CASE-0034",
+      "CASE-0035",
+      "CASE-0036",
+      "CASE-0037",
+      "CASE-0038",
+      "CASE-0039",
+      "CASE-0040",
+      "CASE-0041",
+      "CASE-0042",
+      "CASE-0043",
+      "CASE-0044",
+      "CASE-0045",
+      "CASE-0046",
+      "CASE-0047",
+      "CASE-0048",
+      "CASE-0049",
+      "CASE-0050",
+      "CASE-0051",
+      "CASE-0052",
+      "CASE-0053",
+      "CASE-0054",
+      "CASE-0055",
+      "CASE-0057",
+      "CASE-0058",
+      "CASE-0059",
+      "CASE-0060",
+      "CASE-0061",
+      "CASE-0062",
+      "CASE-0063",
+      "CASE-0064",
+      "CASE-0065",
+      "CASE-0066",
+      "CASE-0067",
+      "CASE-0068",
+      "CASE-0069",
+      "CASE-0070",
+      "CASE-0071",
+      "CASE-0072",
+      "CASE-0073",
+      "CASE-0074",
+      "CASE-0075"
+    ],
+    "failed_ids": [
+      "CASE-0012",
+      "CASE-0056"
+    ],
+    "pass_threshold": 0.75,
+    "n_errors": 0
+  },
+  "per_class": {
+    "billing": {
+      "precision": 0.9655172413793104,
+      "recall": 1.0,
+      "f1": 0.9824561403508771,
+      "support": 28
+    },
+    "technical": {
+      "precision": 1.0,
+      "recall": 0.95,
+      "f1": 0.9743589743589743,
+      "support": 20
+    },
+    "account": {
+      "precision": 1.0,
+      "recall": 0.9375,
+      "f1": 0.967741935483871,
+      "support": 16
+    },
+    "general": {
+      "precision": 0.9166666666666666,
+      "recall": 1.0,
+      "f1": 0.9565217391304348,
+      "support": 11
+    }
+  },
+  "confusion": {
+    "billing": {
+      "billing": 28,
+      "technical": 0,
+      "account": 0,
+      "general": 0
+    },
+    "technical": {
+      "billing": 1,
+      "technical": 19,
+      "account": 0,
+      "general": 0
+    },
+    "account": {
+      "billing": 0,
+      "technical": 0,
+      "account": 15,
+      "general": 1
+    },
+    "general": {
+      "billing": 0,
+      "technical": 0,
+      "account": 0,
+      "general": 11
+    }
+  },
+  "slices": {
+    "difficulty:easy": {
+      "n_cases": 17,
+      "category_accuracy": 1.0,
+      "mean_summary_similarity": 0.9356002108648513
+    },
+    "difficulty:hard": {
+      "n_cases": 30,
+      "category_accuracy": 0.9666666666666667,
+      "mean_summary_similarity": 0.9307702687544428
+    },
+    "difficulty:medium": {
+      "n_cases": 28,
+      "category_accuracy": 0.9642857142857143,
+      "mean_summary_similarity": 0.9424256775355798
+    },
+    "tag:ambiguous": {
+      "n_cases": 12,
+      "category_accuracy": 0.9166666666666666,
+      "mean_summary_similarity": 0.9369521968058875
+    },
+    "tag:mixed_language": {
+      "n_cases": 5,
+      "category_accuracy": 1.0,
+      "mean_summary_similarity": 0.9552553130243107
+    },
+    "tag:none": {
+      "n_cases": 37,
+      "category_accuracy": 0.972972972972973,
+      "mean_summary_similarity": 0.9388123544710146
+    },
+    "tag:sarcasm": {
+      "n_cases": 7,
+      "category_accuracy": 1.0,
+      "mean_summary_similarity": 0.8890476375743798
+    },
+    "tag:typos": {
+      "n_cases": 7,
+      "category_accuracy": 1.0,
+      "mean_summary_similarity": 0.9288967119634753
+    },
+    "tag:very_short": {
+      "n_cases": 9,
+      "category_accuracy": 1.0,
+      "mean_summary_similarity": 0.9464318414047348
+    }
+  },
+  "rows": [
+    {
+      "id": "CASE-0001",
+      "input": "Hi, I was charged $49.99 on June 3rd but I cancelled my plan back in May. Can you refund this and confirm my subscription is closed?",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer was charged after cancelling and wants a refund plus confirmation the subscription is closed.",
+      "generated_summary": "Customer was charged $49.99 after cancelling their plan and requests a refund and confirmation of subscription closure.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 2313.8695420002477,
+      "prompt_tokens": 433,
+      "completion_tokens": 34,
+      "total_tokens": 517,
+      "summary_similarity": 0.8696352455964076,
+      "passed": true
+    },
+    {
+      "id": "CASE-0002",
+      "input": "The CSV export button returns a 500 error every single time I click it. Started this morning. I'm on Chrome, latest version.",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer reports the CSV export button consistently returns a 500 error since this morning.",
+      "generated_summary": "Customer reports a 500 error when clicking the CSV export button.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 2143.724083000052,
+      "prompt_tokens": 428,
+      "completion_tokens": 26,
+      "total_tokens": 512,
+      "summary_similarity": 0.9633058767295022,
+      "passed": true
+    },
+    {
+      "id": "CASE-0003",
+      "input": "I can't log in. The password reset email never arrives, checked spam too. Been locked out for two days.",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer is locked out because the password reset email never arrives, including in spam.",
+      "generated_summary": "Customer cannot log in and is not receiving the password reset email.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1560.1425000004383,
+      "prompt_tokens": 422,
+      "completion_tokens": 24,
+      "total_tokens": 485,
+      "summary_similarity": 0.8797669013915129,
+      "passed": true
+    },
+    {
+      "id": "CASE-0004",
+      "input": "Are you planning to add a dark mode any time soon? Would love that.",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "ideal_summary": "Customer asks whether a dark mode feature is planned.",
+      "generated_summary": "Customer is requesting information about the future addition of a dark mode feature.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1568.5058750004828,
+      "prompt_tokens": 413,
+      "completion_tokens": 25,
+      "total_tokens": 480,
+      "summary_similarity": 0.9608569017249645,
+      "passed": true
+    },
+    {
+      "id": "CASE-0005",
+      "input": "I was double charged AND now I can't get into my account to check the invoice. Fix this.",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer was double-charged and additionally cannot access their account to view the invoice.",
+      "generated_summary": "Customer was double-charged and cannot access their account to view the invoice.",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": null,
+      "latency_ms": 1827.360833000057,
+      "prompt_tokens": 419,
+      "completion_tokens": 26,
+      "total_tokens": 530,
+      "summary_similarity": 0.9886457254609843,
+      "passed": true
+    },
+    {
+      "id": "CASE-0006",
+      "input": "cancel my subscription",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer wants to cancel their subscription.",
+      "generated_summary": "Customer wants to cancel their subscription.",
+      "difficulty": "medium",
+      "tags": [
+        "very_short"
+      ],
+      "error": null,
+      "latency_ms": 1406.0711250003806,
+      "prompt_tokens": 400,
+      "completion_tokens": 18,
+      "total_tokens": 460,
+      "summary_similarity": 1.0,
+      "passed": true
+    },
+    {
+      "id": "CASE-0007",
+      "input": "delete my account",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer wants their account deleted.",
+      "generated_summary": "Customer wants to delete their account.",
+      "difficulty": "medium",
+      "tags": [
+        "very_short"
+      ],
+      "error": null,
+      "latency_ms": 1071.7639579997922,
+      "prompt_tokens": 400,
+      "completion_tokens": 18,
+      "total_tokens": 443,
+      "summary_similarity": 0.9649606711168943,
+      "passed": true
+    },
+    {
+      "id": "CASE-0008",
+      "input": "hi i thing my paymnet didnt go throuhg but the app still says premuim?? confused pls halp",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer is unsure whether their payment succeeded since the app still shows premium status.",
+      "generated_summary": "Customer is confused about a payment issue, as their payment may not have processed but the app still shows premium.",
+      "difficulty": "medium",
+      "tags": [
+        "typos"
+      ],
+      "error": null,
+      "latency_ms": 1456.9561249991239,
+      "prompt_tokens": 422,
+      "completion_tokens": 33,
+      "total_tokens": 501,
+      "summary_similarity": 0.9241220693629719,
+      "passed": true
+    },
+    {
+      "id": "CASE-0009",
+      "input": "Bonjour, je n'arrive pas a me connecter depuis la derniere mise a jour. My password is correct but it keeps rejecting me.",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer cannot log in since the last update despite using the correct password.",
+      "generated_summary": "Customer cannot log in after the latest update, despite using the correct password.",
+      "difficulty": "hard",
+      "tags": [
+        "mixed_language"
+      ],
+      "error": null,
+      "latency_ms": 1832.9343749992404,
+      "prompt_tokens": 425,
+      "completion_tokens": 26,
+      "total_tokens": 507,
+      "summary_similarity": 0.978261175077653,
+      "passed": true
+    },
+    {
+      "id": "CASE-0010",
+      "input": "Oh WONDERFUL, another week and the sync STILL drops half my files. Truly best-in-class software. Riveting.",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer reports that file sync repeatedly drops half their files.",
+      "generated_summary": "Customer reports that the file sync feature is consistently dropping half their files.",
+      "difficulty": "hard",
+      "tags": [
+        "sarcasm"
+      ],
+      "error": null,
+      "latency_ms": 1401.677292000386,
+      "prompt_tokens": 424,
+      "completion_tokens": 25,
+      "total_tokens": 488,
+      "summary_similarity": 0.9682199136085001,
+      "passed": true
+    },
+    {
+      "id": "CASE-0011",
+      "input": "why is it so expensive lol",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer is questioning why the pricing is so high.",
+      "generated_summary": "Customer is questioning the pricing of the service.",
+      "difficulty": "hard",
+      "tags": [
+        "very_short",
+        "sarcasm"
+      ],
+      "error": null,
+      "latency_ms": 1764.6576249990176,
+      "prompt_tokens": 403,
+      "completion_tokens": 20,
+      "total_tokens": 450,
+      "summary_similarity": 0.9400937410105681,
+      "passed": true
+    },
+    {
+      "id": "CASE-0012",
+      "input": "The invoice PDF won't download, just spins forever. Need it for my accounting.",
+      "expected_category": "technical",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer cannot download the invoice PDF because it hangs while loading.",
+      "generated_summary": "Customer cannot download their invoice PDF, as the download process is stuck.",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": null,
+      "latency_ms": 2826.313207999192,
+      "prompt_tokens": 415,
+      "completion_tokens": 25,
+      "total_tokens": 709,
+      "summary_similarity": 0.923870931547033,
+      "passed": false
+    },
+    {
+      "id": "CASE-0013",
+      "input": "Can I upgrade from the monthly to the annual plan, and does the price lock in?",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer asks how to switch to the annual plan and whether the price is locked in.",
+      "generated_summary": "Customer wants to know about upgrading to an annual plan and if the price will be locked in.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1177.0327909998741,
+      "prompt_tokens": 415,
+      "completion_tokens": 30,
+      "total_tokens": 483,
+      "summary_similarity": 0.9473007971445473,
+      "passed": true
+    },
+    {
+      "id": "CASE-0014",
+      "input": "Necesito cambiar el correo asociado a mi cuenta, el anterior ya no existe.",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer needs to change the email tied to their account because the old one no longer exists.",
+      "generated_summary": "Customer needs to change the email address associated with their account because the old one is no longer active.",
+      "difficulty": "hard",
+      "tags": [
+        "mixed_language"
+      ],
+      "error": null,
+      "latency_ms": 1562.1238330004417,
+      "prompt_tokens": 413,
+      "completion_tokens": 31,
+      "total_tokens": 481,
+      "summary_similarity": 0.9453743005451517,
+      "passed": true
+    },
+    {
+      "id": "CASE-0015",
+      "input": "thanks",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "ideal_summary": "Customer sends a brief thank-you with no actionable request.",
+      "generated_summary": "Customer sent a thank you message without a specific request.",
+      "difficulty": "hard",
+      "tags": [
+        "very_short"
+      ],
+      "error": null,
+      "latency_ms": 2530.756666999878,
+      "prompt_tokens": 398,
+      "completion_tokens": 22,
+      "total_tokens": 610,
+      "summary_similarity": 0.9049192234996142,
+      "passed": true
+    },
+    {
+      "id": "CASE-0016",
+      "input": "I never received a receipt for my last payment. Could you send one to my email?",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer did not receive a payment receipt and is requesting it be re-sent.",
+      "generated_summary": "Customer requests a receipt for their last payment to be sent to their email.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1167.438292000952,
+      "prompt_tokens": 415,
+      "completion_tokens": 26,
+      "total_tokens": 474,
+      "summary_similarity": 0.8969745116407593,
+      "passed": true
+    },
+    {
+      "id": "CASE-0017",
+      "input": "I would like to update my credit card on file. What's the process?",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer wants to change the credit card associated with their account.",
+      "generated_summary": "Customer wants to know the process for updating their credit card on file.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1453.7569169988274,
+      "prompt_tokens": 414,
+      "completion_tokens": 25,
+      "total_tokens": 472,
+      "summary_similarity": 0.8941082471768688,
+      "passed": true
+    },
+    {
+      "id": "CASE-0018",
+      "input": "Can you confirm the currency my account is billed in? I want to make sure I'm not getting hit with FX fees.",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer wants to know what currency they are billed in to verify there are no foreign exchange fees.",
+      "generated_summary": "Customer wants to confirm the billing currency to avoid foreign exchange fees.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1488.265499998306,
+      "prompt_tokens": 423,
+      "completion_tokens": 24,
+      "total_tokens": 482,
+      "summary_similarity": 0.9407452650736667,
+      "passed": true
+    },
+    {
+      "id": "CASE-0019",
+      "input": "My pro-rated refund was supposed to be $14 but I only got $9. Can you double-check the math?",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer's pro-rated refund was short by $5 and is asking for the discrepancy to be investigated.",
+      "generated_summary": "Customer received an incorrect pro-rated refund amount and wants the calculation re-checked.",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": null,
+      "latency_ms": 1476.6089170007035,
+      "prompt_tokens": 424,
+      "completion_tokens": 28,
+      "total_tokens": 486,
+      "summary_similarity": 0.879609727565674,
+      "passed": true
+    },
+    {
+      "id": "CASE-0020",
+      "input": "Cancel my plan and delete my data. Also when does the refund hit?",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer wants to cancel the plan, delete their data, and know when the refund will arrive.",
+      "generated_summary": "Customer wants to cancel their plan, delete data, and know when their refund will be processed.",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": null,
+      "latency_ms": 3002.639124999405,
+      "prompt_tokens": 412,
+      "completion_tokens": 30,
+      "total_tokens": 817,
+      "summary_similarity": 0.9828319532276208,
+      "passed": true
+    },
+    {
+      "id": "CASE-0021",
+      "input": "refund?",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer is asking about a refund.",
+      "generated_summary": "Customer is inquiring about a refund.",
+      "difficulty": "hard",
+      "tags": [
+        "very_short"
+      ],
+      "error": null,
+      "latency_ms": 1479.320791999271,
+      "prompt_tokens": 399,
+      "completion_tokens": 18,
+      "total_tokens": 515,
+      "summary_similarity": 0.934937543107813,
+      "passed": true
+    },
+    {
+      "id": "CASE-0022",
+      "input": "i got chared 2 times for the same mnth, plz refund the extra",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer was charged twice in one month and wants the duplicate refunded.",
+      "generated_summary": "Customer was charged twice for the same month and requests a refund for the extra charge.",
+      "difficulty": "medium",
+      "tags": [
+        "typos"
+      ],
+      "error": null,
+      "latency_ms": 1555.2810419994785,
+      "prompt_tokens": 414,
+      "completion_tokens": 28,
+      "total_tokens": 478,
+      "summary_similarity": 0.947082656514833,
+      "passed": true
+    },
+    {
+      "id": "CASE-0023",
+      "input": "Is there a student discount available? I'm at university and the current price is steep.",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer asks if a student discount exists because they find the regular price too high.",
+      "generated_summary": "Customer is inquiring about the availability of a student discount.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1449.2290830003185,
+      "prompt_tokens": 416,
+      "completion_tokens": 22,
+      "total_tokens": 463,
+      "summary_similarity": 0.920858123652892,
+      "passed": true
+    },
+    {
+      "id": "CASE-0024",
+      "input": "Great, another $19.99 mystery charge that definitely wasn't me. Love surprises.",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer disputes an unrecognized $19.99 charge and is being sarcastic about the situation.",
+      "generated_summary": "Customer reports an unexpected and unauthorized $19.99 charge on their account.",
+      "difficulty": "hard",
+      "tags": [
+        "sarcasm"
+      ],
+      "error": null,
+      "latency_ms": 1564.1194590007217,
+      "prompt_tokens": 418,
+      "completion_tokens": 28,
+      "total_tokens": 478,
+      "summary_similarity": 0.8558215094065232,
+      "passed": true
+    },
+    {
+      "id": "CASE-0025",
+      "input": "I was promised a 20% loyalty discount by your sales team last month. It's not showing up on my invoice.",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer was promised a 20% loyalty discount that is not reflected on their invoice.",
+      "generated_summary": "Customer's promised 20% loyalty discount is not applied to their invoice.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1696.5138750001643,
+      "prompt_tokens": 424,
+      "completion_tokens": 28,
+      "total_tokens": 486,
+      "summary_similarity": 0.9620012726673726,
+      "passed": true
+    },
+    {
+      "id": "CASE-0026",
+      "input": "Where can I download my invoices from the past 6 months?",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer wants to know where to download their invoices from the last six months.",
+      "generated_summary": "Customer wants to know where to download invoices from the past 6 months.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1427.387624999028,
+      "prompt_tokens": 410,
+      "completion_tokens": 26,
+      "total_tokens": 459,
+      "summary_similarity": 0.990041535841412,
+      "passed": true
+    },
+    {
+      "id": "CASE-0027",
+      "input": "Hola, me cobraron dos veces este mes. I need a refund of the duplicate charge please.",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer was charged twice this month and wants a refund of the duplicate amount.",
+      "generated_summary": "Customer was charged twice this month and requests a refund for the duplicate charge.",
+      "difficulty": "hard",
+      "tags": [
+        "mixed_language"
+      ],
+      "error": null,
+      "latency_ms": 1473.7133329999779,
+      "prompt_tokens": 417,
+      "completion_tokens": 26,
+      "total_tokens": 479,
+      "summary_similarity": 0.9825850841609568,
+      "passed": true
+    },
+    {
+      "id": "CASE-0028",
+      "input": "Do you offer a free trial extension if I wasn't able to use the product much this month?",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer asks whether a free trial extension is available because of low usage this month.",
+      "generated_summary": "Customer is asking for a free trial extension due to limited product usage this month.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1571.2602500007051,
+      "prompt_tokens": 418,
+      "completion_tokens": 27,
+      "total_tokens": 498,
+      "summary_similarity": 0.9483677058397162,
+      "passed": true
+    },
+    {
+      "id": "CASE-0029",
+      "input": "I want to pause my subscription for 3 months \u2014 will I be charged during the pause?",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer wants to pause their subscription for three months and asks whether billing continues during the pause.",
+      "generated_summary": "Customer wants to pause their subscription for 3 months and asks about charges during that period.",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": null,
+      "latency_ms": 1961.072250000143,
+      "prompt_tokens": 416,
+      "completion_tokens": 29,
+      "total_tokens": 482,
+      "summary_similarity": 0.9346743045431145,
+      "passed": true
+    },
+    {
+      "id": "CASE-0030",
+      "input": "Please cancel my plan effective immediately and stop all future charges.",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer wants their plan cancelled immediately with no further charges.",
+      "generated_summary": "Customer wants to cancel their plan immediately and stop all future charges.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1177.797415999521,
+      "prompt_tokens": 409,
+      "completion_tokens": 24,
+      "total_tokens": 468,
+      "summary_similarity": 0.9537751233226586,
+      "passed": true
+    },
+    {
+      "id": "CASE-0031",
+      "input": "whats the diffrence betwen pro and team plans?? the pricing page is confusing",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer is confused by the pricing page and wants to know the difference between the Pro and Team plans.",
+      "generated_summary": "Customer is confused about the differences between pro and team plans and finds the pricing page unclear.",
+      "difficulty": "medium",
+      "tags": [
+        "typos"
+      ],
+      "error": null,
+      "latency_ms": 1724.008416000288,
+      "prompt_tokens": 413,
+      "completion_tokens": 29,
+      "total_tokens": 480,
+      "summary_similarity": 0.9425829383375419,
+      "passed": true
+    },
+    {
+      "id": "CASE-0032",
+      "input": "I was on a free trial, the trial ended, and now I'm being charged monthly. I thought the trial converted only if I actively subscribed \u2014 is that not how it works?",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer is questioning why they are being charged monthly after a free trial ended without active subscription.",
+      "generated_summary": "Customer is being charged monthly after a free trial ended and questions the automatic conversion to a paid subscription.",
+      "difficulty": "hard",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1586.9943329998932,
+      "prompt_tokens": 435,
+      "completion_tokens": 31,
+      "total_tokens": 498,
+      "summary_similarity": 0.9209425627968952,
+      "passed": true
+    },
+    {
+      "id": "CASE-0033",
+      "input": "Can I get an itemized receipt for the add-ons I purchased last quarter? Accounting needs the breakdown.",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer wants an itemized receipt for last quarter's add-on purchases for accounting purposes.",
+      "generated_summary": "Customer needs an itemized receipt for add-ons purchased last quarter for accounting purposes.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1453.2181249996938,
+      "prompt_tokens": 419,
+      "completion_tokens": 28,
+      "total_tokens": 498,
+      "summary_similarity": 0.9754079544142917,
+      "passed": true
+    },
+    {
+      "id": "CASE-0034",
+      "input": "Cool, love paying for a service I literally cannot use. Anyone going to refund me, or nah?",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer is sarcastically complaining about paying for a service they cannot use and wants a refund.",
+      "generated_summary": "Customer is frustrated about paying for an unusable service and wants a refund.",
+      "difficulty": "hard",
+      "tags": [
+        "sarcasm"
+      ],
+      "error": null,
+      "latency_ms": 1211.5695419997792,
+      "prompt_tokens": 418,
+      "completion_tokens": 25,
+      "total_tokens": 490,
+      "summary_similarity": 0.8897950716103419,
+      "passed": true
+    },
+    {
+      "id": "CASE-0035",
+      "input": "I'd like to switch from monthly billing to annual. Walk me through it.",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer wants to switch from monthly to annual billing and asks for the steps.",
+      "generated_summary": "Customer wants to switch from monthly to annual billing and needs instructions.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1621.9347919995926,
+      "prompt_tokens": 414,
+      "completion_tokens": 24,
+      "total_tokens": 478,
+      "summary_similarity": 0.9847461869214114,
+      "passed": true
+    },
+    {
+      "id": "CASE-0036",
+      "input": "why was i charged in EUR i signed up in USD",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer questions why they were billed in euros when they signed up in US dollars.",
+      "generated_summary": "Customer is questioning why they were charged in EUR instead of USD.",
+      "difficulty": "medium",
+      "tags": [
+        "very_short"
+      ],
+      "error": null,
+      "latency_ms": 1548.8586250012304,
+      "prompt_tokens": 408,
+      "completion_tokens": 24,
+      "total_tokens": 466,
+      "summary_similarity": 0.8954987269967325,
+      "passed": true
+    },
+    {
+      "id": "CASE-0037",
+      "input": "i was told on the phoen the refund would be 5 bussiness days, its been 2 wks now. wher is my muny",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer is still waiting for a refund that was promised within five business days two weeks ago.",
+      "generated_summary": "Customer is inquiring about a delayed refund that was promised two weeks ago.",
+      "difficulty": "hard",
+      "tags": [
+        "typos"
+      ],
+      "error": null,
+      "latency_ms": 1695.9764580005867,
+      "prompt_tokens": 427,
+      "completion_tokens": 25,
+      "total_tokens": 489,
+      "summary_similarity": 0.9246361563718801,
+      "passed": true
+    },
+    {
+      "id": "CASE-0038",
+      "input": "The mobile app crashes whenever I open the notifications tab. iOS 17, iPhone 14.",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer's iOS app crashes when opening the notifications tab on iPhone 14 / iOS 17.",
+      "generated_summary": "The customer reports the mobile app crashes when opening the notifications tab on iOS 17.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1723.6445839989756,
+      "prompt_tokens": 418,
+      "completion_tokens": 29,
+      "total_tokens": 487,
+      "summary_similarity": 0.928030067582889,
+      "passed": true
+    },
+    {
+      "id": "CASE-0039",
+      "input": "I uploaded a 200MB file and the upload bar stayed at 0% for 10 minutes before timing out.",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer's 200MB upload stalls at 0% for ten minutes and then times out.",
+      "generated_summary": "Customer reports that uploading a 200MB file times out with the progress bar stuck at 0%.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1465.457250000327,
+      "prompt_tokens": 424,
+      "completion_tokens": 34,
+      "total_tokens": 522,
+      "summary_similarity": 0.9062267612178798,
+      "passed": true
+    },
+    {
+      "id": "CASE-0040",
+      "input": "The dashboard shows no data since yesterday but the API is returning 200s. Is something broken on my end or yours?",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer's dashboard shows no data since yesterday while the API returns successful 200 responses.",
+      "generated_summary": "Customer reports the dashboard is not showing data since yesterday, despite the API returning 200s.",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": null,
+      "latency_ms": 1568.1653340016055,
+      "prompt_tokens": 424,
+      "completion_tokens": 32,
+      "total_tokens": 505,
+      "summary_similarity": 0.9431738152883624,
+      "passed": true
+    },
+    {
+      "id": "CASE-0041",
+      "input": "search bar is not returing any resutls, even for exsact matches",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer's search bar returns no results, even for exact-match queries.",
+      "generated_summary": "Customer reports the search bar is not returning any results, even for exact matches.",
+      "difficulty": "medium",
+      "tags": [
+        "typos"
+      ],
+      "error": null,
+      "latency_ms": 1464.2442910007958,
+      "prompt_tokens": 413,
+      "completion_tokens": 27,
+      "total_tokens": 490,
+      "summary_similarity": 0.917478271112453,
+      "passed": true
+    },
+    {
+      "id": "CASE-0042",
+      "input": "The Android widget isn't updating \u2014 it shows yesterday's data even after I refresh the app.",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer's Android widget is stuck on yesterday's data and doesn't refresh.",
+      "generated_summary": "The customer reports their Android widget is not updating and shows outdated data.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1275.8049159983784,
+      "prompt_tokens": 418,
+      "completion_tokens": 25,
+      "total_tokens": 496,
+      "summary_similarity": 0.937828761557316,
+      "passed": true
+    },
+    {
+      "id": "CASE-0043",
+      "input": "Shoutout to the genius who deployed a release that broke copy-paste. Truly groundbreaking work.",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer sarcastically reports that a recent release broke copy-paste functionality.",
+      "generated_summary": "Customer reports that a recent release broke the copy-paste functionality.",
+      "difficulty": "hard",
+      "tags": [
+        "sarcasm"
+      ],
+      "error": null,
+      "latency_ms": 1451.40791599988,
+      "prompt_tokens": 417,
+      "completion_tokens": 24,
+      "total_tokens": 482,
+      "summary_similarity": 0.898359372927534,
+      "passed": true
+    },
+    {
+      "id": "CASE-0044",
+      "input": "I'm getting a 'Something went wrong' toast every time I save. No error code, no details.",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer repeatedly sees a vague 'Something went wrong' toast on save with no error details.",
+      "generated_summary": "Customer is receiving a generic 'Something went wrong' error when trying to save.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1564.0130409992707,
+      "prompt_tokens": 420,
+      "completion_tokens": 27,
+      "total_tokens": 487,
+      "summary_similarity": 0.9195471537918649,
+      "passed": true
+    },
+    {
+      "id": "CASE-0045",
+      "input": "Push notifications stopped arriving on my device around 3 days ago. I've reinstalled the app, logged out and back in, still nothing.",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer stopped receiving push notifications three days ago even after reinstalling and re-logging in.",
+      "generated_summary": "Customer reports push notifications stopped working on their device despite troubleshooting steps.",
+      "difficulty": "hard",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1554.1440840006544,
+      "prompt_tokens": 427,
+      "completion_tokens": 24,
+      "total_tokens": 492,
+      "summary_similarity": 0.8895547804289481,
+      "passed": true
+    },
+    {
+      "id": "CASE-0046",
+      "input": "Reports are missing the last column. Did you change the export schema recently, or is my account misconfigured?",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer's exported reports are missing the last column and they ask whether the schema changed or the account is misconfigured.",
+      "generated_summary": "Customer reports that reports are missing the last column and asks about schema changes or account configuration.",
+      "difficulty": "medium",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": null,
+      "latency_ms": 1759.0187499990861,
+      "prompt_tokens": 419,
+      "completion_tokens": 29,
+      "total_tokens": 523,
+      "summary_similarity": 0.9331773853890309,
+      "passed": true
+    },
+    {
+      "id": "CASE-0047",
+      "input": "I can't get the desktop client to launch on macOS Sonoma. It bounces in the dock for a second and then quits.",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer's macOS Sonoma desktop client bounces in the dock and quits on launch.",
+      "generated_summary": "Customer reports the desktop client fails to launch on macOS Sonoma, bouncing in the dock before quitting.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1758.756707999055,
+      "prompt_tokens": 423,
+      "completion_tokens": 30,
+      "total_tokens": 543,
+      "summary_similarity": 0.9672887252787988,
+      "passed": true
+    },
+    {
+      "id": "CASE-0048",
+      "input": "The \u540c\u671f (sync) button does nothing when I press it. Bitte schauen Sie sich das an.",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer reports the sync button does nothing and asks for the issue to be investigated.",
+      "generated_summary": "The customer reports that the sync button is not working when pressed.",
+      "difficulty": "medium",
+      "tags": [
+        "mixed_language"
+      ],
+      "error": null,
+      "latency_ms": 1357.594249999238,
+      "prompt_tokens": 418,
+      "completion_tokens": 24,
+      "total_tokens": 506,
+      "summary_similarity": 0.9280080728592033,
+      "passed": true
+    },
+    {
+      "id": "CASE-0049",
+      "input": "websockets keep disconnecting every 30s, happens only on corp vpn",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer's websocket connection drops every 30 seconds, but only on the corporate VPN.",
+      "generated_summary": "Customer reports websockets disconnect every 30 seconds, specifically when using a corporate VPN.",
+      "difficulty": "medium",
+      "tags": [
+        "typos"
+      ],
+      "error": null,
+      "latency_ms": 1299.3079159987246,
+      "prompt_tokens": 413,
+      "completion_tokens": 29,
+      "total_tokens": 478,
+      "summary_similarity": 0.953247891852329,
+      "passed": true
+    },
+    {
+      "id": "CASE-0050",
+      "input": "Latency on the EU servers has been 2x normal since last Friday. Other EU users reporting same?",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer reports EU server latency has doubled since last Friday and asks if other users see it.",
+      "generated_summary": "Customer reports significantly increased latency on EU servers since last Friday.",
+      "difficulty": "hard",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1522.1950420000212,
+      "prompt_tokens": 418,
+      "completion_tokens": 23,
+      "total_tokens": 493,
+      "summary_similarity": 0.9492019087385277,
+      "passed": true
+    },
+    {
+      "id": "CASE-0051",
+      "input": "The dark mode toggle doesn't persist between sessions. I flip it on, refresh, and it's off again.",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer's dark mode setting doesn't persist across sessions or refreshes.",
+      "generated_summary": "The customer reports that the dark mode toggle does not persist between sessions.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1515.8514170016133,
+      "prompt_tokens": 422,
+      "completion_tokens": 25,
+      "total_tokens": 533,
+      "summary_similarity": 0.9082789759187497,
+      "passed": true
+    },
+    {
+      "id": "CASE-0052",
+      "input": "My saved filters disappeared. I didn't delete them, and I haven't changed accounts. Did something happen to the data?",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer's saved filters disappeared and they want to know whether the data was lost.",
+      "generated_summary": "Customer reports that their saved filters have disappeared unexpectedly.",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": null,
+      "latency_ms": 1607.6467080001748,
+      "prompt_tokens": 424,
+      "completion_tokens": 21,
+      "total_tokens": 500,
+      "summary_similarity": 0.9460547597856839,
+      "passed": true
+    },
+    {
+      "id": "CASE-0053",
+      "input": "The browser extension fails to load on Firefox but works in Chrome. Console shows 'manifest_version invalid'.",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer's browser extension fails to load on Firefox with a manifest_version error in the console.",
+      "generated_summary": "The customer's browser extension fails to load on Firefox with a 'manifest_version invalid' error, though it works in Chrome.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1661.4578329990763,
+      "prompt_tokens": 418,
+      "completion_tokens": 38,
+      "total_tokens": 534,
+      "summary_similarity": 0.9517108774841367,
+      "passed": true
+    },
+    {
+      "id": "CASE-0054",
+      "input": "404 on the docs page",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer is hitting a 404 error on a documentation page.",
+      "generated_summary": "Customer reports a 404 error when trying to access the documentation page.",
+      "difficulty": "medium",
+      "tags": [
+        "very_short"
+      ],
+      "error": null,
+      "latency_ms": 1742.4151249997522,
+      "prompt_tokens": 404,
+      "completion_tokens": 27,
+      "total_tokens": 519,
+      "summary_similarity": 0.9509264193724843,
+      "passed": true
+    },
+    {
+      "id": "CASE-0055",
+      "input": "I need to change the email address on my account from old@work.com to new@work.com.",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer wants to change the email address on their account.",
+      "generated_summary": "Customer wants to change the email address associated with their account.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1479.7259159986424,
+      "prompt_tokens": 420,
+      "completion_tokens": 23,
+      "total_tokens": 462,
+      "summary_similarity": 0.9755679586842017,
+      "passed": true
+    },
+    {
+      "id": "CASE-0056",
+      "input": "Can you enable single sign-on (SSO) for our team of 25? What info do you need from me?",
+      "expected_category": "account",
+      "predicted_category": "general",
+      "ideal_summary": "Customer wants SSO enabled for a 25-person team and asks what information is required.",
+      "generated_summary": "Customer wants to enable SSO for their team and needs to know what information is required.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1588.9127089994872,
+      "prompt_tokens": 424,
+      "completion_tokens": 28,
+      "total_tokens": 504,
+      "summary_similarity": 0.9401091346513943,
+      "passed": false
+    },
+    {
+      "id": "CASE-0057",
+      "input": "I'm leaving the company and need to transfer ownership of our workspace to my colleague. How does that work?",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer is leaving the company and needs to transfer workspace ownership to a colleague.",
+      "generated_summary": "Customer needs instructions on how to transfer workspace ownership to a colleague.",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": null,
+      "latency_ms": 1745.5561659990053,
+      "prompt_tokens": 420,
+      "completion_tokens": 24,
+      "total_tokens": 486,
+      "summary_similarity": 0.9568915936274867,
+      "passed": true
+    },
+    {
+      "id": "CASE-0058",
+      "input": "i cant veriy my emial, never get the link, tried 5 times",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer cannot verify their email because the verification link never arrives, even after five attempts.",
+      "generated_summary": "Customer cannot verify their email because the verification link is not being received.",
+      "difficulty": "medium",
+      "tags": [
+        "typos"
+      ],
+      "error": null,
+      "latency_ms": 1470.778541000982,
+      "prompt_tokens": 414,
+      "completion_tokens": 25,
+      "total_tokens": 465,
+      "summary_similarity": 0.8931270001923179,
+      "passed": true
+    },
+    {
+      "id": "CASE-0059",
+      "input": "unlock my account",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer wants their account unlocked.",
+      "generated_summary": "Customer wants their account unlocked.",
+      "difficulty": "hard",
+      "tags": [
+        "very_short"
+      ],
+      "error": null,
+      "latency_ms": 1551.6411249991506,
+      "prompt_tokens": 400,
+      "completion_tokens": 17,
+      "total_tokens": 447,
+      "summary_similarity": 0.9999999999999999,
+      "passed": true
+    },
+    {
+      "id": "CASE-0060",
+      "input": "I have two accounts from different work emails \u2014 can you merge them into one? I want to keep all the data from the older one.",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer wants to merge two accounts from different work emails while keeping the data from the older one.",
+      "generated_summary": "Customer wants to merge two accounts from different work emails and retain data from the older one.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1757.7719159999106,
+      "prompt_tokens": 425,
+      "completion_tokens": 29,
+      "total_tokens": 503,
+      "summary_similarity": 0.9921836001207237,
+      "passed": true
+    },
+    {
+      "id": "CASE-0061",
+      "input": "No puedo acceder a mi cuenta, dice 'cuenta deshabilitada'. Can someone help me reinstate it?",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer cannot access their account because it shows as disabled and asks for reinstatement.",
+      "generated_summary": "Customer cannot access their account because it is disabled and wants help reinstating it.",
+      "difficulty": "hard",
+      "tags": [
+        "mixed_language"
+      ],
+      "error": null,
+      "latency_ms": 1170.9815839985822,
+      "prompt_tokens": 418,
+      "completion_tokens": 27,
+      "total_tokens": 476,
+      "summary_similarity": 0.9420479324785883,
+      "passed": true
+    },
+    {
+      "id": "CASE-0062",
+      "input": "I lost my phone and the only place I have 2FA codes is the authenticator app on it. How do I regain access?",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer lost their phone and is locked out because their 2FA codes are on the lost device.",
+      "generated_summary": "Customer lost their phone with 2FA codes and needs help regaining account access.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1459.3929160000698,
+      "prompt_tokens": 425,
+      "completion_tokens": 27,
+      "total_tokens": 497,
+      "summary_similarity": 0.9338110842125171,
+      "passed": true
+    },
+    {
+      "id": "CASE-0063",
+      "input": "Please add my colleague as an admin on our org. Their email is alex@partner.com.",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer wants their colleague added as an admin on the organization.",
+      "generated_summary": "Customer wants to add their colleague, alex@partner.com, as an admin to their organization.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1662.6022500004183,
+      "prompt_tokens": 417,
+      "completion_tokens": 31,
+      "total_tokens": 487,
+      "summary_similarity": 0.9158270453741845,
+      "passed": true
+    },
+    {
+      "id": "CASE-0064",
+      "input": "Oh amazing, you auto-deactivated my account for 'suspicious activity' when I logged in from my usual hotel in Tokyo. Super cool, thanks.",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer sarcastically reports that their account was deactivated for suspicious activity while traveling.",
+      "generated_summary": "Customer's account was auto-deactivated for suspicious activity after logging in from a new location.",
+      "difficulty": "hard",
+      "tags": [
+        "sarcasm"
+      ],
+      "error": null,
+      "latency_ms": 1556.91383300109,
+      "prompt_tokens": 429,
+      "completion_tokens": 31,
+      "total_tokens": 514,
+      "summary_similarity": 0.8281111521724038,
+      "passed": true
+    },
+    {
+      "id": "CASE-0065",
+      "input": "My SSO login redirects to the dashboard but shows an empty workspace. Are my permissions set up correctly?",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer's SSO login lands on a dashboard showing an empty workspace and they ask about their permissions.",
+      "generated_summary": "Customer's SSO login leads to an empty workspace, questioning their permissions setup.",
+      "difficulty": "medium",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": null,
+      "latency_ms": 1863.6659589992632,
+      "prompt_tokens": 417,
+      "completion_tokens": 27,
+      "total_tokens": 550,
+      "summary_similarity": 0.9520058710968566,
+      "passed": true
+    },
+    {
+      "id": "CASE-0066",
+      "input": "When I try to log in it says 'session expired' even right after I sign in. Started after the password reset I did yesterday.",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer's session shows as expired immediately after login, starting after a password reset yesterday.",
+      "generated_summary": "Customer cannot stay logged in, receiving 'session expired' messages after a recent password reset.",
+      "difficulty": "hard",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1165.4668749997654,
+      "prompt_tokens": 425,
+      "completion_tokens": 29,
+      "total_tokens": 492,
+      "summary_similarity": 0.9315794235537269,
+      "passed": true
+    },
+    {
+      "id": "CASE-0067",
+      "input": "Do you have any roadmap updates for Q4? Just curious what's coming next.",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "ideal_summary": "Customer asks about the Q4 product roadmap.",
+      "generated_summary": "Customer is curious about Q4 roadmap updates and upcoming features.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1656.8730830003915,
+      "prompt_tokens": 415,
+      "completion_tokens": 23,
+      "total_tokens": 498,
+      "summary_similarity": 0.9432968220004795,
+      "passed": true
+    },
+    {
+      "id": "CASE-0068",
+      "input": "Are there any open positions on your support team? I'd love to work with you.",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "ideal_summary": "Customer asks about open positions on the support team.",
+      "generated_summary": "Customer is inquiring about open positions on the support team.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1372.4048749991198,
+      "prompt_tokens": 416,
+      "completion_tokens": 22,
+      "total_tokens": 468,
+      "summary_similarity": 0.9800468803915123,
+      "passed": true
+    },
+    {
+      "id": "CASE-0069",
+      "input": "thanks!",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "ideal_summary": "Customer sends a short thank-you message.",
+      "generated_summary": "Customer sent a thank you message.",
+      "difficulty": "hard",
+      "tags": [
+        "very_short"
+      ],
+      "error": null,
+      "latency_ms": 1668.7080830015475,
+      "prompt_tokens": 399,
+      "completion_tokens": 18,
+      "total_tokens": 483,
+      "summary_similarity": 0.9265502475385076,
+      "passed": true
+    },
+    {
+      "id": "CASE-0070",
+      "input": "Quick question \u2014 does your product support HIPAA-compliant workflows? Evaluating for our clinic.",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "ideal_summary": "Customer asks whether the product supports HIPAA-compliant workflows for a clinic evaluation.",
+      "generated_summary": "Customer is asking if the product supports HIPAA-compliant workflows for their clinic.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1572.0953340005508,
+      "prompt_tokens": 414,
+      "completion_tokens": 26,
+      "total_tokens": 482,
+      "summary_similarity": 0.9622528178368353,
+      "passed": true
+    },
+    {
+      "id": "CASE-0071",
+      "input": "Wow, the new onboarding is a real joy. Ten steps to do what used to take one. Anyway, keep it up.",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "ideal_summary": "Customer sarcastically criticizes the new onboarding flow and offers no specific request.",
+      "generated_summary": "Customer is providing feedback, expressing dissatisfaction with the new onboarding process.",
+      "difficulty": "hard",
+      "tags": [
+        "sarcasm",
+        "ambiguous"
+      ],
+      "error": null,
+      "latency_ms": 1539.7889169998962,
+      "prompt_tokens": 423,
+      "completion_tokens": 24,
+      "total_tokens": 505,
+      "summary_similarity": 0.8429327022847872,
+      "passed": true
+    },
+    {
+      "id": "CASE-0072",
+      "input": "Hi! Just wanted to say the new export feature is fantastic. Made my weekly report so much easier.",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "ideal_summary": "Customer praises the new export feature and notes it made their weekly report easier.",
+      "generated_summary": "Customer is providing positive feedback about the new export feature.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1540.094959000271,
+      "prompt_tokens": 418,
+      "completion_tokens": 22,
+      "total_tokens": 483,
+      "summary_similarity": 0.8744587575566369,
+      "passed": true
+    },
+    {
+      "id": "CASE-0073",
+      "input": "Could you point me to documentation for the bulk-import endpoint? I checked the docs site but couldn't find it.",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "ideal_summary": "Customer asks for a link to the bulk-import endpoint documentation.",
+      "generated_summary": "Customer is looking for documentation on the bulk-import endpoint.",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": null,
+      "latency_ms": 1583.321916999921,
+      "prompt_tokens": 422,
+      "completion_tokens": 23,
+      "total_tokens": 507,
+      "summary_similarity": 0.9595575918540151,
+      "passed": true
+    },
+    {
+      "id": "CASE-0074",
+      "input": "Are you guys hiring? I have a friend who wants to apply.",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "ideal_summary": "Customer asks if the company is hiring because a friend wants to apply.",
+      "generated_summary": "Customer is asking if the company is hiring for a friend.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1555.540999999721,
+      "prompt_tokens": 411,
+      "completion_tokens": 23,
+      "total_tokens": 467,
+      "summary_similarity": 0.966547508696955,
+      "passed": true
+    },
+    {
+      "id": "CASE-0075",
+      "input": "Will you be at the SaaStr conference in September? Would love to connect in person.",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "ideal_summary": "Customer asks whether the team will attend the SaaStr conference in September.",
+      "generated_summary": "Customer wants to know if the company will be at the SaaStr conference to connect in person.",
+      "difficulty": "hard",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "latency_ms": 1875.1891669999168,
+      "prompt_tokens": 416,
+      "completion_tokens": 31,
+      "total_tokens": 487,
+      "summary_similarity": 0.9538738584143871,
+      "passed": true
+    }
+  ]
+}

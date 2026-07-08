@@ -1,0 +1,1174 @@
+{
+  "run_timestamp": "2026-07-07T15:15:42.555752+00:00",
+  "prompt_version": "v2",
+  "model": "gemini-2.5-flash",
+  "dataset_version": "0.2.0",
+  "n_cases": 75,
+  "aggregate": {
+    "category_accuracy": 0.0,
+    "macro_f1": 0.0,
+    "mean_summary_similarity": 0.0,
+    "passed_ids": [],
+    "failed_ids": [
+      "CASE-0001",
+      "CASE-0002",
+      "CASE-0003",
+      "CASE-0004",
+      "CASE-0005",
+      "CASE-0006",
+      "CASE-0007",
+      "CASE-0008",
+      "CASE-0009",
+      "CASE-0010",
+      "CASE-0011",
+      "CASE-0012",
+      "CASE-0013",
+      "CASE-0014",
+      "CASE-0015",
+      "CASE-0016",
+      "CASE-0017",
+      "CASE-0018",
+      "CASE-0019",
+      "CASE-0020",
+      "CASE-0021",
+      "CASE-0022",
+      "CASE-0023",
+      "CASE-0024",
+      "CASE-0025",
+      "CASE-0026",
+      "CASE-0027",
+      "CASE-0028",
+      "CASE-0029",
+      "CASE-0030",
+      "CASE-0031",
+      "CASE-0032",
+      "CASE-0033",
+      "CASE-0034",
+      "CASE-0035",
+      "CASE-0036",
+      "CASE-0037",
+      "CASE-0038",
+      "CASE-0039",
+      "CASE-0040",
+      "CASE-0041",
+      "CASE-0042",
+      "CASE-0043",
+      "CASE-0044",
+      "CASE-0045",
+      "CASE-0046",
+      "CASE-0047",
+      "CASE-0048",
+      "CASE-0049",
+      "CASE-0050",
+      "CASE-0051",
+      "CASE-0052",
+      "CASE-0053",
+      "CASE-0054",
+      "CASE-0055",
+      "CASE-0056",
+      "CASE-0057",
+      "CASE-0058",
+      "CASE-0059",
+      "CASE-0060",
+      "CASE-0061",
+      "CASE-0062",
+      "CASE-0063",
+      "CASE-0064",
+      "CASE-0065",
+      "CASE-0066",
+      "CASE-0067",
+      "CASE-0068",
+      "CASE-0069",
+      "CASE-0070",
+      "CASE-0071",
+      "CASE-0072",
+      "CASE-0073",
+      "CASE-0074",
+      "CASE-0075"
+    ],
+    "pass_threshold": 0.75,
+    "n_errors": 75
+  },
+  "per_class": {
+    "billing": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 28
+    },
+    "technical": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 20
+    },
+    "account": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 16
+    },
+    "general": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 11
+    }
+  },
+  "confusion": {
+    "billing": {
+      "billing": 0,
+      "technical": 0,
+      "account": 0,
+      "general": 0,
+      "null": 28
+    },
+    "technical": {
+      "billing": 0,
+      "technical": 0,
+      "account": 0,
+      "general": 0,
+      "null": 20
+    },
+    "account": {
+      "billing": 0,
+      "technical": 0,
+      "account": 0,
+      "general": 0,
+      "null": 16
+    },
+    "general": {
+      "billing": 0,
+      "technical": 0,
+      "account": 0,
+      "general": 0,
+      "null": 11
+    }
+  },
+  "slices": {
+    "difficulty:easy": {
+      "n_cases": 17,
+      "category_accuracy": 0.0,
+      "mean_summary_similarity": 0.0
+    },
+    "difficulty:hard": {
+      "n_cases": 30,
+      "category_accuracy": 0.0,
+      "mean_summary_similarity": 0.0
+    },
+    "difficulty:medium": {
+      "n_cases": 28,
+      "category_accuracy": 0.0,
+      "mean_summary_similarity": 0.0
+    },
+    "tag:ambiguous": {
+      "n_cases": 12,
+      "category_accuracy": 0.0,
+      "mean_summary_similarity": 0.0
+    },
+    "tag:mixed_language": {
+      "n_cases": 5,
+      "category_accuracy": 0.0,
+      "mean_summary_similarity": 0.0
+    },
+    "tag:none": {
+      "n_cases": 37,
+      "category_accuracy": 0.0,
+      "mean_summary_similarity": 0.0
+    },
+    "tag:sarcasm": {
+      "n_cases": 7,
+      "category_accuracy": 0.0,
+      "mean_summary_similarity": 0.0
+    },
+    "tag:typos": {
+      "n_cases": 7,
+      "category_accuracy": 0.0,
+      "mean_summary_similarity": 0.0
+    },
+    "tag:very_short": {
+      "n_cases": 9,
+      "category_accuracy": 0.0,
+      "mean_summary_similarity": 0.0
+    }
+  },
+  "rows": [
+    {
+      "id": "CASE-0001",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer was charged after cancelling and wants a refund plus confirmation the subscription is closed.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0002",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer reports the CSV export button consistently returns a 500 error since this morning.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0003",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer is locked out because the password reset email never arrives, including in spam.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0004",
+      "expected_category": "general",
+      "predicted_category": null,
+      "ideal_summary": "Customer asks whether a dark mode feature is planned.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0005",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer was double-charged and additionally cannot access their account to view the invoice.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0006",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer wants to cancel their subscription.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "very_short"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0007",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer wants their account deleted.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "very_short"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0008",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer is unsure whether their payment succeeded since the app still shows premium status.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "typos"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0009",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer cannot log in since the last update despite using the correct password.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "mixed_language"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0010",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer reports that file sync repeatedly drops half their files.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "sarcasm"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0011",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer is questioning why the pricing is so high.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "very_short",
+        "sarcasm"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0012",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer cannot download the invoice PDF because it hangs while loading.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0013",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer asks how to switch to the annual plan and whether the price is locked in.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0014",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer needs to change the email tied to their account because the old one no longer exists.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "mixed_language"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0015",
+      "expected_category": "general",
+      "predicted_category": null,
+      "ideal_summary": "Customer sends a brief thank-you with no actionable request.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "very_short"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0016",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer did not receive a payment receipt and is requesting it be re-sent.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0017",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer wants to change the credit card associated with their account.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0018",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer wants to know what currency they are billed in to verify there are no foreign exchange fees.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0019",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer's pro-rated refund was short by $5 and is asking for the discrepancy to be investigated.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0020",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer wants to cancel the plan, delete their data, and know when the refund will arrive.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0021",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer is asking about a refund.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "very_short"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0022",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer was charged twice in one month and wants the duplicate refunded.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "typos"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0023",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer asks if a student discount exists because they find the regular price too high.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0024",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer disputes an unrecognized $19.99 charge and is being sarcastic about the situation.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "sarcasm"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0025",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer was promised a 20% loyalty discount that is not reflected on their invoice.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0026",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer wants to know where to download their invoices from the last six months.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0027",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer was charged twice this month and wants a refund of the duplicate amount.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "mixed_language"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0028",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer asks whether a free trial extension is available because of low usage this month.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0029",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer wants to pause their subscription for three months and asks whether billing continues during the pause.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0030",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer wants their plan cancelled immediately with no further charges.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0031",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer is confused by the pricing page and wants to know the difference between the Pro and Team plans.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "typos"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0032",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer is questioning why they are being charged monthly after a free trial ended without active subscription.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0033",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer wants an itemized receipt for last quarter's add-on purchases for accounting purposes.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0034",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer is sarcastically complaining about paying for a service they cannot use and wants a refund.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "sarcasm"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0035",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer wants to switch from monthly to annual billing and asks for the steps.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0036",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer questions why they were billed in euros when they signed up in US dollars.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "very_short"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0037",
+      "expected_category": "billing",
+      "predicted_category": null,
+      "ideal_summary": "Customer is still waiting for a refund that was promised within five business days two weeks ago.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "typos"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0038",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer's iOS app crashes when opening the notifications tab on iPhone 14 / iOS 17.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0039",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer's 200MB upload stalls at 0% for ten minutes and then times out.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0040",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer's dashboard shows no data since yesterday while the API returns successful 200 responses.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0041",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer's search bar returns no results, even for exact-match queries.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "typos"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0042",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer's Android widget is stuck on yesterday's data and doesn't refresh.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0043",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer sarcastically reports that a recent release broke copy-paste functionality.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "sarcasm"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0044",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer repeatedly sees a vague 'Something went wrong' toast on save with no error details.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0045",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer stopped receiving push notifications three days ago even after reinstalling and re-logging in.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0046",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer's exported reports are missing the last column and they ask whether the schema changed or the account is misconfigured.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0047",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer's macOS Sonoma desktop client bounces in the dock and quits on launch.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0048",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer reports the sync button does nothing and asks for the issue to be investigated.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "mixed_language"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0049",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer's websocket connection drops every 30 seconds, but only on the corporate VPN.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "typos"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0050",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer reports EU server latency has doubled since last Friday and asks if other users see it.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0051",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer's dark mode setting doesn't persist across sessions or refreshes.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0052",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer's saved filters disappeared and they want to know whether the data was lost.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0053",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer's browser extension fails to load on Firefox with a manifest_version error in the console.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0054",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer is hitting a 404 error on a documentation page.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "very_short"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0055",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer wants to change the email address on their account.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0056",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer wants SSO enabled for a 25-person team and asks what information is required.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0057",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer is leaving the company and needs to transfer workspace ownership to a colleague.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0058",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer cannot verify their email because the verification link never arrives, even after five attempts.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "typos"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0059",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer wants their account unlocked.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "very_short"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0060",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer wants to merge two accounts from different work emails while keeping the data from the older one.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0061",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer cannot access their account because it shows as disabled and asks for reinstatement.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "mixed_language"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0062",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer lost their phone and is locked out because their 2FA codes are on the lost device.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0063",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer wants their colleague added as an admin on the organization.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0064",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer sarcastically reports that their account was deactivated for suspicious activity while traveling.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "sarcasm"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0065",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer's SSO login lands on a dashboard showing an empty workspace and they ask about their permissions.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0066",
+      "expected_category": "account",
+      "predicted_category": null,
+      "ideal_summary": "Customer's session shows as expired immediately after login, starting after a password reset yesterday.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0067",
+      "expected_category": "general",
+      "predicted_category": null,
+      "ideal_summary": "Customer asks about the Q4 product roadmap.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0068",
+      "expected_category": "general",
+      "predicted_category": null,
+      "ideal_summary": "Customer asks about open positions on the support team.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0069",
+      "expected_category": "general",
+      "predicted_category": null,
+      "ideal_summary": "Customer sends a short thank-you message.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "very_short"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0070",
+      "expected_category": "general",
+      "predicted_category": null,
+      "ideal_summary": "Customer asks whether the product supports HIPAA-compliant workflows for a clinic evaluation.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0071",
+      "expected_category": "general",
+      "predicted_category": null,
+      "ideal_summary": "Customer sarcastically criticizes the new onboarding flow and offers no specific request.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "sarcasm",
+        "ambiguous"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0072",
+      "expected_category": "general",
+      "predicted_category": null,
+      "ideal_summary": "Customer praises the new export feature and notes it made their weekly report easier.",
+      "generated_summary": "",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0073",
+      "expected_category": "general",
+      "predicted_category": null,
+      "ideal_summary": "Customer asks for a link to the bulk-import endpoint documentation.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0074",
+      "expected_category": "general",
+      "predicted_category": null,
+      "ideal_summary": "Customer asks if the company is hiring because a friend wants to apply.",
+      "generated_summary": "",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0075",
+      "expected_category": "general",
+      "predicted_category": null,
+      "ideal_summary": "Customer asks whether the team will attend the SaaStr conference in September.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "none"
+      ],
+      "error": "[Errno 8] nodename nor servname provided, or not known",
+      "summary_similarity": 0.0
+    }
+  ]
+}

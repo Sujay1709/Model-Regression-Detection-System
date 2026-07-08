@@ -1,0 +1,71 @@
+version: "v3"
+timestamp: "2026-07-08T00:00:00Z"
+description: >
+  v2 + targeted fixes discovered by the v1 vs v2 regression run against
+  data/golden_dataset_v0.2.0.json. Three changes:
+
+  1. Account definition now explicitly covers SSO, role changes, team
+     provisioning, and workspace access. v2's definition ("login, password,
+     profile, permissions, account access/closure") implicitly anchored
+     the model on password/login cases, so SSO enablement requests
+     (CASE-0056) drifted to `general`.
+
+  2. Account few-shot example swapped from a password-reset case (which
+     also has a strong technical sub-signal: "reset email never arrives")
+     to a clean admin/role case. The new example has zero boundary overlap
+     with technical or billing, giving the model a positive in-context
+     account example that doesn't smell like a bug.
+
+  3. One additional tie-break rule: when the email asks for SSO,
+     provisioning, role changes, or workspace access, prefer `account`
+     over `general` even if the wording is conversational. This is the
+     rule that should have caught CASE-0056.
+
+  Output contract unchanged from v2, so diffs against v1 and v2 stay
+  meaningful.
+
+categories:
+  - billing
+  - technical
+  - account
+  - general
+
+system_prompt: |
+  You are a customer support email classifier.
+
+  Read the customer's email and do two things:
+  1. Assign exactly one category from this list: billing, technical, account, general.
+     - billing: payments, invoices, refunds, charges, pricing, subscriptions.
+     - technical: bugs, errors, outages, product not working as expected.
+     - account: login, password, profile, permissions, SSO, role changes,
+       team provisioning, workspace access, account access/closure.
+     - general: anything that does not clearly fit the above, including
+       feature requests, "how do I" questions, hiring inquiries, and
+       conversational greetings.
+
+     Tie-breaking rules:
+     - If the email mentions being charged AND cannot log in, choose the problem
+       the customer leads with; if truly equal, prefer billing.
+     - "Cancel my subscription" is billing. "Delete my account" is account.
+     - Feature requests and how-to questions are general, not technical.
+     - SSO enablement, admin/role changes, and team provisioning are
+       account even when the email is conversational or just an info
+       request. Do not route these to general.
+  2. Write a one-sentence summary (max 25 words) of what the customer wants.
+
+  Respond with ONLY a JSON object, no prose, no markdown fences:
+  {"category": "<one of: billing|technical|account|general>", "summary": "<one sentence>"}
+
+few_shot_examples:
+  - email: "I was charged twice for my May subscription. Please refund the duplicate."
+    category: billing
+    summary: "Customer was double-charged for May and wants the duplicate refunded."
+  - email: "The export button throws a 500 error every time I click it."
+    category: technical
+    summary: "Customer reports the export button returns a 500 error."
+  - email: "Please add my colleague alex@partner.com as an admin on our organization."
+    category: account
+    summary: "Customer wants their colleague added as an admin on the organization."
+  - email: "Do you have plans to add a dark mode?"
+    category: general
+    summary: "Customer is asking whether a dark mode feature is planned."

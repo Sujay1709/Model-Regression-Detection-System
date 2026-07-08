@@ -1,0 +1,12 @@
+# Development dependencies. The runtime deps in requirements.txt are enough
+# to run the eval pipeline; this file adds the test stack.
+#
+# Install with:  pip install -r requirements-dev.txt
+#
+# Why split into two files:
+#   - Production / eval-only deploys don't need pytest or coverage.
+#   - Reviewers (and you, six months from now) can tell at a glance which
+#     deps are required to *use* the system vs which are required to
+#     *develop* it.
+
+pytest>=7.4

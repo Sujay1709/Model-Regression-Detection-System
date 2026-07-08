@@ -1,0 +1,331 @@
+{
+  "run_timestamp": "2026-07-07T11:01:35.525909+00:00",
+  "prompt_version": "v2",
+  "model": "gemini-2.5-flash",
+  "dataset_version": "0.1.0",
+  "n_cases": 15,
+  "aggregate": {
+    "category_accuracy": 0.9333333333333333,
+    "macro_f1": 0.95,
+    "mean_summary_similarity": 0.8724428495340045,
+    "passed_ids": [
+      "CASE-0001",
+      "CASE-0002",
+      "CASE-0003",
+      "CASE-0004",
+      "CASE-0005",
+      "CASE-0006",
+      "CASE-0007",
+      "CASE-0008",
+      "CASE-0009",
+      "CASE-0010",
+      "CASE-0011",
+      "CASE-0013",
+      "CASE-0014",
+      "CASE-0015"
+    ],
+    "failed_ids": [
+      "CASE-0012"
+    ],
+    "pass_threshold": 0.75,
+    "n_errors": 1
+  },
+  "per_class": {
+    "billing": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 6
+    },
+    "technical": {
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8,
+      "support": 3
+    },
+    "account": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 4
+    },
+    "general": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 2
+    }
+  },
+  "confusion": {
+    "billing": {
+      "billing": 6,
+      "technical": 0,
+      "account": 0,
+      "general": 0
+    },
+    "technical": {
+      "billing": 0,
+      "technical": 2,
+      "account": 0,
+      "general": 0,
+      "null": 1
+    },
+    "account": {
+      "billing": 0,
+      "technical": 0,
+      "account": 4,
+      "general": 0
+    },
+    "general": {
+      "billing": 0,
+      "technical": 0,
+      "account": 0,
+      "general": 2
+    }
+  },
+  "slices": {
+    "difficulty:easy": {
+      "n_cases": 4,
+      "category_accuracy": 1.0,
+      "mean_summary_similarity": 0.9113467637489997
+    },
+    "difficulty:hard": {
+      "n_cases": 7,
+      "category_accuracy": 0.8571428571428571,
+      "mean_summary_similarity": 0.8006960214842364
+    },
+    "difficulty:medium": {
+      "n_cases": 4,
+      "category_accuracy": 1.0,
+      "mean_summary_similarity": 0.9590958844061034
+    },
+    "tag:ambiguous": {
+      "n_cases": 2,
+      "category_accuracy": 0.5,
+      "mean_summary_similarity": 0.49432286273049214
+    },
+    "tag:mixed_language": {
+      "n_cases": 2,
+      "category_accuracy": 1.0,
+      "mean_summary_similarity": 0.9618177378114023
+    },
+    "tag:none": {
+      "n_cases": 5,
+      "category_accuracy": 1.0,
+      "mean_summary_similarity": 0.9185375704281092
+    },
+    "tag:sarcasm": {
+      "n_cases": 2,
+      "category_accuracy": 1.0,
+      "mean_summary_similarity": 0.9541568273095341
+    },
+    "tag:typos": {
+      "n_cases": 1,
+      "category_accuracy": 1.0,
+      "mean_summary_similarity": 0.9241220693629719
+    },
+    "tag:very_short": {
+      "n_cases": 4,
+      "category_accuracy": 1.0,
+      "mean_summary_similarity": 0.922332926703565
+    }
+  },
+  "rows": [
+    {
+      "id": "CASE-0001",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer was charged after cancelling and wants a refund plus confirmation the subscription is closed.",
+      "generated_summary": "Customer was incorrectly charged $49.99 on June 3rd after cancelling in May and requests a refund and subscription confirmation.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "summary_similarity": 0.8386413835606105
+    },
+    {
+      "id": "CASE-0002",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer reports the CSV export button consistently returns a 500 error since this morning.",
+      "generated_summary": "Customer reports a 500 error when using the CSV export button.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "summary_similarity": 0.9683315530446606
+    },
+    {
+      "id": "CASE-0003",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer is locked out because the password reset email never arrives, including in spam.",
+      "generated_summary": "Customer cannot log in and is not receiving the password reset email.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "summary_similarity": 0.8797669013915129
+    },
+    {
+      "id": "CASE-0004",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "ideal_summary": "Customer asks whether a dark mode feature is planned.",
+      "generated_summary": "Customer is requesting information about the potential addition of a dark mode feature.",
+      "difficulty": "easy",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "summary_similarity": 0.9586472169992148
+    },
+    {
+      "id": "CASE-0005",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer was double-charged and additionally cannot access their account to view the invoice.",
+      "generated_summary": "Customer was double-charged and cannot access their account to view the invoice.",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": null,
+      "summary_similarity": 0.9886457254609843
+    },
+    {
+      "id": "CASE-0006",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer wants to cancel their subscription.",
+      "generated_summary": "Customer wants to cancel their subscription.",
+      "difficulty": "medium",
+      "tags": [
+        "very_short"
+      ],
+      "error": null,
+      "summary_similarity": 1.0
+    },
+    {
+      "id": "CASE-0007",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer wants their account deleted.",
+      "generated_summary": "Customer wants to delete their account.",
+      "difficulty": "medium",
+      "tags": [
+        "very_short"
+      ],
+      "error": null,
+      "summary_similarity": 0.9649606711168943
+    },
+    {
+      "id": "CASE-0008",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer is unsure whether their payment succeeded since the app still shows premium status.",
+      "generated_summary": "Customer is confused about a payment issue, as their payment may not have processed but the app still shows premium.",
+      "difficulty": "medium",
+      "tags": [
+        "typos"
+      ],
+      "error": null,
+      "summary_similarity": 0.9241220693629719
+    },
+    {
+      "id": "CASE-0009",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer cannot log in since the last update despite using the correct password.",
+      "generated_summary": "Customer cannot log in after the latest update, despite using the correct password.",
+      "difficulty": "hard",
+      "tags": [
+        "mixed_language"
+      ],
+      "error": null,
+      "summary_similarity": 0.978261175077653
+    },
+    {
+      "id": "CASE-0010",
+      "expected_category": "technical",
+      "predicted_category": "technical",
+      "ideal_summary": "Customer reports that file sync repeatedly drops half their files.",
+      "generated_summary": "Customer reports that the file sync feature is consistently dropping half their files.",
+      "difficulty": "hard",
+      "tags": [
+        "sarcasm"
+      ],
+      "error": null,
+      "summary_similarity": 0.9682199136085001
+    },
+    {
+      "id": "CASE-0011",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer is questioning why the pricing is so high.",
+      "generated_summary": "Customer is questioning the pricing of the service.",
+      "difficulty": "hard",
+      "tags": [
+        "very_short",
+        "sarcasm"
+      ],
+      "error": null,
+      "summary_similarity": 0.9400937410105681
+    },
+    {
+      "id": "CASE-0012",
+      "expected_category": "technical",
+      "predicted_category": null,
+      "ideal_summary": "Customer cannot download the invoice PDF because it hangs while loading.",
+      "generated_summary": "",
+      "difficulty": "hard",
+      "tags": [
+        "ambiguous"
+      ],
+      "error": "Model did not return valid JSON: 'Here is the JSON requested:\\n```json'",
+      "summary_similarity": 0.0
+    },
+    {
+      "id": "CASE-0013",
+      "expected_category": "billing",
+      "predicted_category": "billing",
+      "ideal_summary": "Customer asks how to switch to the annual plan and whether the price is locked in.",
+      "generated_summary": "Customer wants to know about upgrading to an annual plan and if the price will be locked in.",
+      "difficulty": "medium",
+      "tags": [
+        "none"
+      ],
+      "error": null,
+      "summary_similarity": 0.9473007971445473
+    },
+    {
+      "id": "CASE-0014",
+      "expected_category": "account",
+      "predicted_category": "account",
+      "ideal_summary": "Customer needs to change the email tied to their account because the old one no longer exists.",
+      "generated_summary": "Customer needs to change the email address associated with their account because the old one is no longer active.",
+      "difficulty": "hard",
+      "tags": [
+        "mixed_language"
+      ],
+      "error": null,
+      "summary_similarity": 0.9453743005451517
+    },
+    {
+      "id": "CASE-0015",
+      "expected_category": "general",
+      "predicted_category": "general",
+      "ideal_summary": "Customer sends a brief thank-you with no actionable request.",
+      "generated_summary": "Customer is expressing gratitude.",
+      "difficulty": "hard",
+      "tags": [
+        "very_short"
+      ],
+      "error": null,
+      "summary_similarity": 0.7842772946867977
+    }
+  ]
+}

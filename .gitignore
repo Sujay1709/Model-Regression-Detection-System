@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Secrets — never commit your API key
+.env
+*.key
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Coverage / build artifacts
+.coverage
+htmlcov/
+*.egg
+build/
+dist/
