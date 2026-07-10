@@ -1,22 +1,30 @@
 # syntax=docker/dockerfile:1.7
 #
-# Container image for the model-regression-detection eval pipeline.
+# Container image for the model-regression-detection system.
 #
-# This image is a one-shot job runner, not a server. The default
-# command runs `python -m eval.run_eval` against the v1 baseline.
-# Override the command to run other entry points (drift, alert, etc.)
-# or to use --skip-eval to reuse a committed run record.
+# Two targets, one Dockerfile:
+#
+#   docker build -t mrd:eval .                        (default)
+#       One-shot job runner. Default command runs
+#       `python -m eval.run_eval` against the v1 baseline.
+#       Override with `docker run ... <args>` for any other
+#       entry point (drift, alert, report).
+#
+#   docker build --build-arg TARGET=webui -t mrd:webui .
+#       Long-running Flask app served by gunicorn. The web UI is
+#       the demo surface for the project: it lets a non-engineer
+#       classify emails and browse the eval system in a browser.
 #
 # Why a multi-stage build? The full Python SDK + numpy + pyyaml is
 # ~250MB. By installing into a builder stage and copying only the
-# site-packages into a slim runtime stage, the final image lands
-# around 180MB. That's small enough for CI but not so small that we
-# have to use alpine (alpine's musl libc breaks numpy wheels).
+# site-packages into a slim runtime stage, the eval image lands
+# around 180MB; the webui image is ~220MB with flask + gunicorn.
+# Both are small enough for free-tier PaaS deploys.
 #
-# Why python:3.12-slim and not -alpine? Same reason: numpy, pandas
-# (if added later), and the google-genai SDK all ship manylinux
-# wheels; they don't ship musllinux wheels. Alpine would force a
-# source build of numpy, which adds 5+ minutes to the build.
+# Why python:3.12-slim and not -alpine? Same reason: numpy, pandas,
+# and the google-genai SDK all ship manylinux wheels; they don't
+# ship musllinux wheels. Alpine would force a source build of
+# numpy, which adds 5+ minutes to the build.
 
 # ---- builder stage -------------------------------------------------------
 FROM python:3.12-slim AS builder
@@ -39,10 +47,12 @@ ENV PATH="/opt/venv/bin:$PATH"
 # a code change doesn't re-run pip install unless requirements
 # changed.
 WORKDIR /build
-COPY requirements.txt requirements-dev.txt ./
+COPY requirements.txt requirements-dev.txt requirements-webui.txt requirements-dashboard.txt ./
 RUN pip install --no-cache-dir --upgrade pip \
  && pip install --no-cache-dir -r requirements.txt \
- && pip install --no-cache-dir -r requirements-dev.txt
+ && pip install --no-cache-dir -r requirements-dev.txt \
+ && pip install --no-cache-dir -r requirements-webui.txt \
+ && pip install --no-cache-dir -r requirements-dashboard.txt
 
 COPY classifier.py ./
 COPY eval/ ./eval/
@@ -51,13 +61,16 @@ COPY prompts/ ./prompts/
 COPY scripts/ ./scripts/
 COPY tests/ ./tests/
 COPY README.md ./
+COPY webui/ ./webui/
+COPY chatbot/ ./chatbot/
+COPY dashboard/ ./dashboard/
 
 # ---- runtime stage -------------------------------------------------------
 FROM python:3.12-slim AS runtime
 
 # OCI labels. Useful when this image is in a registry.
 LABEL org.opencontainers.image.title="model-regression-detection"
-LABEL org.opencontainers.image.description="Eval pipeline + regression detector for the email classifier feature."
+LABEL org.opencontainers.image.description="Eval pipeline + regression detector + web UI for the email classifier feature."
 LABEL org.opencontainers.image.source="https://github.com/Sujay1709/Model-Regression-Detection-System"
 
 # Run as a non-root user. The eval pipeline writes to /app/runs/, so
@@ -83,24 +96,50 @@ COPY --chown=evaluser:evaluser prompts/ ./prompts/
 COPY --chown=evaluser:evaluser scripts/ ./scripts/
 COPY --chown=evaluser:evaluser tests/ ./tests/
 COPY --chown=evaluser:evaluser README.md ./
+# Web UI + chatbot + dashboard. All three are tiny and used by the
+# webui target. The eval image carries them too, with no measurable
+# cost, in case a debug session wants to spin up a UI against a
+# committed run record.
+COPY --chown=evaluser:evaluser webui/ ./webui/
+COPY --chown=evaluser:evaluser chatbot/ ./chatbot/
+COPY --chown=evaluser:evaluser dashboard/ ./dashboard/
+COPY --chown=evaluser:evaluser requirements*.txt ./
 
 # Pre-create the runs/ directory and chown it. The orchestrator writes
 # new run records here on every invocation.
 RUN mkdir -p /app/runs && chown evaluser:evaluser /app/runs
 
+# Target-specific entrypoint script. We select the command at
+# container-run time via the TARGET env var, which the build-arg
+# bakes in. This keeps the Dockerfile to a single file while still
+# supporting both targets cleanly.
+ARG TARGET=eval
+ENV TARGET=${TARGET}
+
+# The entrypoint script is heredoc-copied so it doesn't need to
+# live in the repo. The script picks the right command at run time.
+COPY <<'EOF' /usr/local/bin/entrypoint.sh
+#!/bin/sh
+set -e
+case "${TARGET:-eval}" in
+  webui)
+    exec gunicorn --bind "0.0.0.0:${PORT:-10000}" --workers 1 --timeout 60 "webui.app:create_app()"
+    ;;
+  eval|*)
+    exec python -m eval.run_eval \
+        --prompt v3 \
+        --model gemini-2.5-flash \
+        --dataset data/golden_dataset_v0.2.0.json \
+        --baseline runs/BASELINE_v1_2026-07-07.json \
+        --no-alert
+    ;;
+esac
+EOF
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
 USER evaluser
 
-# Default command: run the eval. Override with `docker run ... <args>`
-# or a custom command in docker-compose. The orchestrator reads the
-# env vars below.
-ENTRYPOINT ["python", "-m", "eval.run_eval"]
-CMD [
-  "--prompt", "v3",
-  "--model", "gemini-2.5-flash",
-  "--dataset", "data/golden_dataset_v0.2.0.json",
-  "--baseline", "runs/BASELINE_v1_2026-07-07.json",
-  "--no-alert"
-]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
 # Environment variable contract:
 #
@@ -110,6 +149,8 @@ CMD [
 #   THRESHOLDS_PATH      optional  override eval/thresholds.yaml path
 #   BASELINE_RUN         optional  override the default baseline run
 #                                  record filename
+#   PORT                 optional  web UI bind port (default 10000)
+#   TARGET               set at build time: 'eval' (default) or 'webui'
 #
 # The defaults assume the repo is mounted at /app and the baseline
 # is committed at runs/BASELINE_v1_2026-07-07.json. For CI, pass

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Golden dataset{% endblock %}
+{% block content %}
+<h1>Golden dataset</h1>
+<p class="muted">
+  {{ n_cases }} hand-curated cases, version <code>{{ version }}</code>.
+  By category: {{ category_breakdown }}. By difficulty: {{ difficulty_breakdown }}.
+</p>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>id</th>
+        <th>input (truncated)</th>
+        <th>expected</th>
+        <th>difficulty</th>
+        <th>tags</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in cases %}
+        <tr class="case-row">
+          <td><code>{{ c.id }}</code></td>
+          <td class="input">{{ c.input[:100] }}{% if c.input|length > 100 %}\u2026{% endif %}</td>
+          <td><span class="badge ok">{{ c.expected_category }}</span></td>
+          <td>{{ c.expected_difficulty }}</td>
+          <td>{{ c.edge_case_tags | join(", ") }}</td>
+          <td><a href="{{ url_for('case_detail', case_id=c.id) }}">view</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

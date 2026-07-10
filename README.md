@@ -25,7 +25,11 @@ is the place to start.
 - [CI and the merge gate](#ci-and-the-merge-gate)
 - [Container image](#container-image)
 - [Slack alerts](#slack-alerts)
+- [Web UI](#web-ui)
+- [Chatbot](#chatbot)
+- [Deploying the web UI](#deploying-the-web-ui)
 - [Architecture decisions](#architecture-decisions)
+- [Dashboard](#dashboard)
 - [Open questions](#open-questions)
 
 ## What is this
@@ -65,15 +69,24 @@ model-regression-detection/
 │   ├── alert.py              # Posts a Slack Block Kit message.
 │   ├── drift.py              # Rolling-N-run drift detector.
 │   └── run_eval.py           # One-shot orchestrator: eval + diff + report + alert + drift.
+├── webui/                    # Flask demo app (the live web surface).
+│   ├── app.py                # Routes: /, /classify, /cases, /runs, /diff, /drift, /chat
+│   ├── templates/            # Jinja templates
+│   └── static/               # Vanilla CSS
+├── chatbot/                  # Function-calling assistant over the eval system.
+│   ├── tools.py              # Typed functions: get_latest_run, compare_two_runs, etc.
+│   └── router.py             # Heuristic + LLM routing
 ├── runs/                     # Committed run records + HTML reports.
 │   ├── BASELINE_v1_*.json    # Pin these in the README when they're stable.
 │   ├── CANDIDATE_v*_*.json
 │   └── REPORT_*.html
 ├── classifier.py             # The feature under test.
-├── tests/                    # 33 offline tests, no API keys, no network.
+├── tests/                    # 77 offline tests, no API keys, no network.
 ├── .github/workflows/eval.yml
-├── Dockerfile
+├── Dockerfile                # Multi-target: eval (default) or webui
 ├── docker-compose.yml
+├── render.yaml               # Render.com Blueprint for the web UI
+├── Procfile                  # Heroku-style fallback
 ├── Makefile
 └── README.md
 ```
@@ -366,6 +379,118 @@ To preview the message without sending:
     --report runs/REPORT_v1_vs_v3.html --dry-run
 ```
 
+## Web UI
+
+A small Flask app at `webui/` is the demo surface for the system.
+A non-engineer can classify emails and browse the eval system in a
+browser without cloning the repo or reading the code. The web UI
+talks to the same `classify_email` function, the same data
+loaders, and the same `compare_runs` the CLI uses. There is no
+separate code path.
+
+```bash
+pip install -r requirements-webui.txt
+make webui                   # serves on http://localhost:5000
+make webui-prod              # gunicorn on port 5000
+```
+
+Routes:
+
+| path                       | purpose                                                |
+|----------------------------|--------------------------------------------------------|
+| `GET /`                    | Landing page with the classifier form                  |
+| `POST /classify`           | Classify a pasted email                                 |
+| `GET /cases`               | Browse the 75-case golden dataset                      |
+| `GET /cases/<id>`          | Inspect a single case (input, expected, notes)          |
+| `GET /runs`                | List run records on disk                                |
+| `GET /diff`                | v1 baseline vs latest run, same engine the CLI uses    |
+| `GET /drift`               | Rolling-N-run drift signal                              |
+| `GET /report`              | Latest HTML diff report                                 |
+| `GET /chat`                | Chatbot UI shell                                        |
+| `POST /chat`               | Chatbot Q&A endpoint (JSON in, JSON out)                |
+| `GET /healthz`             | Liveness probe for deploy platforms                      |
+
+The web UI is optional. The eval pipeline and the CI workflow do
+not require it. The `tests/test_webui.py` suite exercises the
+Flask routes offline using the test client; it skips cleanly when
+Flask isn't installed.
+
+## Chatbot
+
+A function-calling assistant at `chatbot/` lets you ask the eval
+system questions in plain English. It is a CLI today; the same
+function backs the web UI's `/chat` endpoint.
+
+```bash
+.venv/bin/python -m chatbot "latest run"
+.venv/bin/python -m chatbot "compare v1 and v3"
+.venv/bin/python -m chatbot "CASE-0056"
+.venv/bin/python -m chatbot "drift status"
+.venv/bin/python -m chatbot --json "list runs"
+```
+
+The router has two modes. The default is *heuristic*: a small
+table of regex patterns maps questions to one of eight typed
+functions in `chatbot/tools.py`. Heuristic routing is fast, free,
+and deterministic; it covers every question a real user is
+likely to ask. The fallback is *LLM routing*: with
+`GEMINI_API_KEY` set, the router asks Gemini to pick the tool
+and extract the arguments. The LLM path is the escape hatch for
+the long tail ("which of the v2 sarcasm cases regressed in v3?")
+and is invoked with `--llm` on the CLI.
+
+The eight available tools, locked in `TOOL_REGISTRY`:
+
+| tool                       | what it returns                                       |
+|----------------------------|--------------------------------------------------------|
+| `get_latest_run`           | Headline numbers for the most recent run                |
+| `get_run_summary`          | Same, scoped to a prompt version                       |
+| `list_runs`                | The N most recent runs                                  |
+| `compare_two_runs`         | v1 vs v3 by default; configurable                       |
+| `list_regressed_cases`     | The case IDs that flipped pass→fail                |
+| `explain_case_failure`     | Row-level detail for a specific case                    |
+| `get_drift_status`         | The current rolling-N-run drift signal                  |
+| `get_dataset_case`         | The golden-dataset definition for a case                 |
+
+Every answer is a real query against the system's data, not a
+hallucination. That property is what makes the chatbot
+trustworthy in production: a question always maps to a function
+call, and the function returns the same answer the CLI would.
+
+## Deploying the web UI
+
+The web UI ships ready to deploy. Two options.
+
+### Render.com (recommended, free tier)
+
+```bash
+# 1. Sign in to https://dashboard.render.com with this repo's GitHub.
+# 2. Click "New" -> "Blueprint" -> select this repo. Render reads
+#    render.yaml and creates the web service.
+# 3. In the Render dashboard, set GEMINI_API_KEY and (optionally)
+#    SLACK_WEBHOOK_URL. Free tier spins down after 15 min of
+#    inactivity; first request after quiet takes ~30s.
+```
+
+The `render.yaml` Blueprint builds the `webui` target of the
+Dockerfile and deploys with gunicorn on port 10000. The health
+check hits `/healthz`; failed checks trigger an automatic
+restart.
+
+### Any Docker host
+
+```bash
+docker build --build-arg TARGET=webui -t mrd:webui .
+docker run --rm -p 5000:10000 -e GEMINI_API_KEY=... mrd:webui
+# or use the local-dev gunicorn
+make webui-prod
+```
+
+The Dockerfile supports two build targets (`eval`, default, and
+`webui`) via the `TARGET` build-arg. The same image, with the
+default target, runs the one-shot eval job; with `TARGET=webui`,
+it serves the Flask app.
+
 ## Architecture decisions
 
 A few decisions that weren't obvious and are worth recording so the
@@ -423,6 +548,60 @@ depth. The eval writes to `/app/runs/`, which the non-root user
 owns. If a dependency ever exploits a path traversal, the blast
 radius is contained.
 
+## Blog post: CI/CD for LLM behavior
+
+The rest of this README is internal docs. What follows is a
+short, externally-readable summary of the project — the kind
+of thing that would live on a personal blog or the GitHub
+project page. Three paragraphs, one design decision.
+
+### The problem
+
+Teams ship prompt changes blind. Someone tweaks a prompt to fix
+a routing bug, the new prompt is merged, and the change is
+discovered three days later when a customer complains that the
+chatbot stopped understanding password reset emails. There is no
+equivalent of a unit test for "the model still routes the same
+way it did yesterday." The eval system we have for offline
+benchmarks doesn't catch per-prompt regressions, and the
+production observability stack is too noisy to spot a 5-point
+drop in sarcasm accuracy.
+
+### The approach
+
+Treat prompt changes like code changes. Every PR that touches
+the prompt directory runs an eval against a 75-case hand-curated
+golden dataset, generates an HTML diff report, posts a summary
+comment to the PR, and blocks the merge if the new prompt
+introduces a critical regression. The eval uses the same
+classifier, the same data, and the same model the user is
+running. The diff is computed by a pure-data detector with two
+severity tiers: `warning` (a soft signal, posted as a comment
+but the merge proceeds) and `critical` (a hard stop, the merge
+fails). CI exit codes match the severity: `0`, `10`, `20`. The
+detector is unit-testable offline against hand-built run records
+with known deltas — 77 fixture-based tests, no API calls, no
+network.
+
+### The design decision I'm proud of
+
+The detector also tracks **drift** — a rolling 7-run average of
+category accuracy — separately from per-run regressions. Per-run
+detection asks "did this run look like the last run?". Drift
+detection asks "is the prompt slowly degrading across many
+runs?". A prompt that drifts by 0.3 percentage points per week
+for ten weeks won't trip any single-run alert, but the
+cumulative 3-point drop is real, important, and easy to miss in
+a sea of "no significant change" verdicts. By separating the two
+signals, the system catches both the loud failures (a single
+prompt change that broke 6 cases) and the slow ones (a prompt
+that was fine on day 1 and is at 90% on day 70). The
+implementation is in `eval/drift.py` — 200 lines, a rolling
+log at `eval/drift_log.json`, and a `min_runs_for_drift` floor
+that waits for enough data to fire. It's the part of the system
+I'm proudest of because it's the part that does the thing no
+single test or single eval can do.
+
 ## Open questions
 
 - **LLM-as-judge.** The detector currently scores summaries by
@@ -439,10 +618,6 @@ radius is contained.
   statistical-power argument flips and chi-squared becomes
   viable. The threshold config is the place to start; revisit
   `min_cases_for_alert` and the per-metric warn/critical bands.
-
-## License
-
-MIT. See [`LICENSE`](LICENSE).
 
 ## Dashboard
 
@@ -475,3 +650,7 @@ The dashboard is optional. The eval pipeline and the CI workflow
 do not require it. The `tests/test_dashboard_smoke.py` suite
 exercises the dashboard's data layer offline so the contract
 between the dashboard and the rest of the system is locked.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).

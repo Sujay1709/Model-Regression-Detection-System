@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Classification result{% endblock %}
+{% block content %}
+<h1>Result</h1>
+<a href="{{ url_for('index') }}">\u2190 classify another</a>
+
+<div class="card">
+  <div class="result">
+    <div class="k">Category</div>
+    <div class="v"><span class="badge {% if category %}ok{% endif %}">{{ category }}</span></div>
+
+    <div class="k">Summary</div>
+    <div class="v">{{ summary }}</div>
+
+    <div class="k">Model</div>
+    <div class="v">{{ model }}</div>
+
+    <div class="k">Prompt version</div>
+    <div class="v">{{ prompt_version }}</div>
+
+    <div class="k">Latency</div>
+    <div class="v">{{ "%.0f"|format(latency_ms) }} ms</div>
+
+    <div class="k">Tokens</div>
+    <div class="v">{{ total_tokens }} (prompt {{ prompt_tokens }} + completion {{ completion_tokens }})</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Input</h3>
+  <div class="prompt-box">{{ email }}</div>
+</div>
+{% endblock %}

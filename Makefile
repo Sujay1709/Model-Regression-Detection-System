@@ -7,7 +7,7 @@
 # integration) the README has the long-form instructions.
 #
 # Phony targets because every target is a recipe, not a file.
-.PHONY: help install test eval report drift report-dry-run dashboard clean
+.PHONY: help install test eval report report-dry-run dashboard webui webui-prod chat clean
 
 PYTHON := .venv/bin/python
 PROMPT ?= v3
@@ -50,6 +50,19 @@ drift:  ## Check the rolling-N-run drift signal
 
 dashboard:  ## Launch the Streamlit dashboard on localhost:8501
 	$(PYTHON) -m streamlit run dashboard/app.py --server.port 8501
+
+webui:  ## Launch the Flask web UI on http://localhost:5000 (dev server)
+	@echo "Serving model-regression-detection web UI on http://localhost:5000"
+	@echo "(set PORT to override; e.g. PORT=8000 make webui)"
+	$(PYTHON) -m webui
+
+webui-prod:  ## Launch the web UI with gunicorn (production-like)
+	@echo "Serving model-regression-detection web UI with gunicorn"
+	@echo "(set PORT to override; default is 10000 to match Render)"
+	$(PYTHON) -m gunicorn --bind 0.0.0.0:$${PORT:-10000} --workers 1 --timeout 60 webui.app:create_app\(\)
+
+chat:  ## Ask the eval system a question (CLI chatbot, e.g. 'make chat ARGS="compare v1 and v3"')
+	$(PYTHON) -m chatbot $(ARGS)
 
 clean:  ## Remove Python caches and prior run records
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true

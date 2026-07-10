@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Model Regression Detection{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header>
+    <div class="container">
+      <a href="{{ url_for('index') }}" class="brand">model-regression-detection</a>
+      <nav>
+        <a href="{{ url_for('index') }}">Classify</a>
+        <a href="{{ url_for('cases') }}">Dataset</a>
+        <a href="{{ url_for('runs') }}">Runs</a>
+        <a href="{{ url_for('diff_view') }}">Diff</a>
+        <a href="{{ url_for('drift_view') }}">Drift</a>
+        <a href="{{ url_for('report_view') }}">Report</a>
+        <a href="{{ url_for('chat_page') }}">Chat</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+  <footer>
+    <div class="container">
+      <p>
+        Eval pipeline + regression detector for an LLM email classifier.
+        Built with the
+        <a href="https://github.com/Sujay1709/Model-Regression-Detection-System">open-source</a>
+        regression detection system. Powered by Google Gemini.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

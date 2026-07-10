@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Drift{% endblock %}
+{% block content %}
+<h1>Drift</h1>
+<p class="muted">Rolling-N-run accuracy over time. Catches gradual drift that per-run diffs miss.</p>
+
+<div class="card">
+  <p>
+    <span class="badge {{ drift.severity }}">severity: {{ drift.severity }}</span>
+    &nbsp;
+    window: {{ drift.actual_window }}/{{ drift.window_size }} &middot;
+    rolling avg: {{ "%.3f"|format(drift.rolling_accuracy) }} &middot;
+    delta: {{ "%+.3f"|format(drift.rolling_delta) }}
+  </p>
+  {% if drift.reasons %}
+    <ul>
+      {% for r in drift.reasons %}<li>{{ r }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+</div>
+
+{% if log %}
+<div class="card">
+  <h3>Drift log</h3>
+  <table>
+    <thead>
+      <tr><th>timestamp</th><th>prompt</th><th>accuracy</th><th>macro F1</th><th>summary sim</th></tr>
+    </thead>
+    <tbody>
+      {% for e in log %}
+        <tr>
+          <td><code>{{ e.timestamp[:19] }}</code></td>
+          <td><code>{{ e.prompt_version }}</code></td>
+          <td>{{ "%.3f"|format(e.accuracy) }}</td>
+          <td>{{ "%.3f"|format(e.macro_f1) }}</td>
+          <td>{{ "%.3f"|format(e.summary_sim) }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card">
+  <p class="muted">No drift log entries yet. The orchestrator records an entry on every eval run.</p>
+</div>
+{% endif %}
+{% endblock %}

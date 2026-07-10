@@ -84,6 +84,15 @@ class DriftReport:
 
 # --- log helpers -----------------------------------------------------------
 
+def list_drift_log(path: Path = DRIFT_LOG_PATH) -> list[DriftEntry]:
+    """Public alias for the drift log loader.
+
+    Returns the raw drift log entries as a list of dicts, oldest first.
+    Used by the web UI and the chatbot; tests use _load_log internally.
+    """
+    return [asdict(e) for e in _load_log(path)]
+
+
 def _load_log(path: Path = DRIFT_LOG_PATH) -> list[DriftEntry]:
     if not path.exists():
         return []

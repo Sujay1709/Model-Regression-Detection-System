@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Diff{% endblock %}
+{% block content %}
+<h1>Diff</h1>
+<p class="muted">v1 baseline vs the most recent run. Same engine the CLI uses.</p>
+
+{% if error %}
+  <div class="error">{{ error }}</div>
+{% endif %}
+
+{% if report %}
+<div class="card">
+  <p>
+    <strong>{{ baseline.label }}</strong> \u2192 <strong>{{ candidate.label }}</strong>
+    &nbsp;
+    <span class="badge {{ report.overall_severity }}">severity: {{ report.overall_severity }}</span>
+    <span class="badge {{ report.overall_verdict }}">verdict: {{ report.overall_verdict }}</span>
+  </p>
+</div>
+
+<div class="card">
+  <h3>Scorecard</h3>
+  <table>
+    <thead>
+      <tr><th>metric</th><th>baseline</th><th>candidate</th><th>delta</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>category accuracy</td>
+        <td>{{ "%.1f"|format(report.aggregate.baseline.category_accuracy * 100) }}%</td>
+        <td>{{ "%.1f"|format(report.aggregate.candidate.category_accuracy * 100) }}%</td>
+        <td>{{ "%+.1f"|format(report.aggregate.deltas.category_accuracy * 100) }}pp</td>
+      </tr>
+      <tr>
+        <td>macro F1</td>
+        <td>{{ "%.1f"|format(report.aggregate.baseline.macro_f1 * 100) }}%</td>
+        <td>{{ "%.1f"|format(report.aggregate.candidate.macro_f1 * 100) }}%</td>
+        <td>{{ "%+.1f"|format(report.aggregate.deltas.macro_f1 * 100) }}pp</td>
+      </tr>
+      <tr>
+        <td>summary similarity</td>
+        <td>{{ "%.1f"|format(report.aggregate.baseline.mean_summary_similarity * 100) }}%</td>
+        <td>{{ "%.1f"|format(report.aggregate.candidate.mean_summary_similarity * 100) }}%</td>
+        <td>{{ "%+.1f"|format(report.aggregate.deltas.mean_summary_similarity * 100) }}pp</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+{% if report.slices.rows %}
+<div class="card">
+  <h3>Per-slice</h3>
+  <table>
+    <thead>
+      <tr><th>slice</th><th>n</th><th>baseline</th><th>candidate</th><th>delta</th><th>severity</th></tr>
+    </thead>
+    <tbody>
+      {% for s in report.slices.rows %}
+        <tr>
+          <td><code>{{ s.name }}</code></td>
+          <td>{{ s.n_cases }}</td>
+          <td>{{ "%.1f"|format(s.baseline_accuracy * 100) }}%</td>
+          <td>{{ "%.1f"|format(s.candidate_accuracy * 100) }}%</td>
+          <td>{{ "%+.1f"|format(s.delta * 100) }}pp</td>
+          <td><span class="badge {{ s.severity }}">{{ s.severity }}</span></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if report.flips.pass_to_fail %}
+<div class="card">
+  <h3>Regressed cases ({{ report.flips.pass_to_fail|length }})</h3>
+  <ul>
+    {% for cid in report.flips.pass_to_fail %}
+      <li><code><a href="{{ url_for('case_detail', case_id=cid) }}">{{ cid }}</a></code></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="card">
+  <a href="{{ url_for('report_view') }}" class="btn">View full HTML report \u2192</a>
+</div>
+{% endif %}
+{% endblock %}

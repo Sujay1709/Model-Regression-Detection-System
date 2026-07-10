@@ -1,0 +1,57 @@
+# Render.com deployment config.
+#
+# Deploy:
+#   1. Sign in to https://dashboard.render.com with this repo's GitHub.
+#   2. Click "New" -> "Blueprint" -> select this repo. Render reads
+#      render.yaml and creates the service.
+#   3. Set the GEMINI_API_KEY and (optionally) SLACK_WEBHOOK_URL env
+#      vars in the Render dashboard. The free tier spins down after
+#      15 minutes of inactivity, so the first request after a quiet
+#      period takes ~30s while the service starts.
+#
+# The Dockerfile supports two build targets via TARGET build-arg:
+#   - default (eval):  one-shot job runner
+#   - webui:           long-running Flask app served by gunicorn
+# Render is configured to build the webui target because the web
+# UI is the long-running demo surface. The eval image is built by
+# CI on every PR (see .github/workflows/eval.yml), not by Render.
+
+services:
+  - type: web
+    name: model-regression-detection-web
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    # Bake the TARGET build-arg into the image. Without this the
+    # default target is "eval" which is the one-shot job runner.
+    # Render's YAML schema doesn't expose build args directly, so
+    # we use dockerfileContext to point at a build wrapper. If
+    # your Render account supports build args, you can omit the
+    # wrapper and pass --build-arg TARGET=webui through Render's
+    # "Advanced" Docker settings instead.
+    dockerfileContext: .
+    # Build args - Render passes these to `docker build` via
+    # --build-arg. We override the default target to "webui" so
+    # the resulting image runs the gunicorn entrypoint, not the
+    # eval job runner.
+    buildArgs:
+      - name: TARGET
+        value: webui
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SLACK_WEBHOOK_URL
+        sync: false
+      - key: EVAL_MODEL
+        value: gemini-2.5-flash
+      - key: PORT
+        value: "10000"
+        # Render sets PORT=10000 for web services. The Dockerfile's
+        # entrypoint script reads $PORT so gunicorn binds to the
+        # right port.
+      - key: PYTHONUNBUFFERED
+        value: "1"
+    healthCheckPath: /healthz
+    # The free tier has 512MB RAM; gunicorn with 1 worker is enough
+    # for a demo app.
+    autoDeploy: true

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Classify an email \u2014 Model Regression Detection{% endblock %}
+{% block content %}
+<h1>Classify an email</h1>
+<p class="muted">
+  Paste a customer email and the classifier will return a category
+  (billing, technical, account, or general) plus a one-sentence
+  summary. Powered by Google Gemini; latency and token counts are
+  recorded on every call.
+</p>
+
+{% if error %}
+  <div class="error">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <form method="POST" action="{{ url_for('classify') }}">
+    <label for="email"><strong>Email body</strong></label>
+    <textarea
+      name="email"
+      id="email"
+      placeholder="I was charged twice for my May subscription. Please refund the duplicate."
+      required
+    >{{ email or "" }}</textarea>
+
+    <div style="display: flex; gap: 16px; align-items: center; margin-top: 12px;">
+      <label for="prompt_version"><strong>Prompt version</strong></label>
+      <select name="prompt_version" id="prompt_version">
+        <option value="v1" {% if prompt_version == "v1" %}selected{% endif %}>v1 (zero-shot baseline)</option>
+        <option value="v2" {% if prompt_version == "v2" %}selected{% endif %}>v2 (4-shot + tie-breaks)</option>
+        <option value="v3" {% if prompt_version == "v3" or not prompt_version %}selected{% endif %}>v3 (current, recommended)</option>
+      </select>
+      <button type="submit">Classify</button>
+    </div>
+  </form>
+</div>
+
+<h2>Try one of the 75 dataset cases</h2>
+<p class="muted">
+  These are the hand-curated cases the eval runs against. Pick one
+  to see how the classifier handles a known-input, then check the
+  expected label in the
+  <a href="{{ url_for('cases') }}">dataset browser</a>.
+</p>
+
+<div class="card">
+  <form method="POST" action="{{ url_for('classify') }}">
+    <label for="sample"><strong>Sample email</strong></label>
+    <select name="email" id="sample" onchange="this.form.submit()">
+      <option value="">-- pick a case --</option>
+      <option value="I was charged twice for my May subscription. Please refund the duplicate.">billing: double charge</option>
+      <option value="The CSV export button returns a 500 error every single time I click it.">technical: 500 error</option>
+      <option value="I can't log in. The password reset email never arrives, checked spam too.">account: locked out</option>
+      <option value="Are you planning to add a dark mode any time soon? Would love that.">general: feature request</option>
+      <option value="cancel my subscription">billing: very short</option>
+      <option value="delete my account">account: very short</option>
+      <option value="Can you enable single sign-on (SSO) for our team of 25?">account: SSO enablement (v3 fix)</option>
+    </select>
+    <input type="hidden" name="prompt_version" value="v3">
+  </form>
+</div>
+{% endblock %}

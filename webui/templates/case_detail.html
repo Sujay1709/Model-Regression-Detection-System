@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ case.id }}{% endblock %}
+{% block content %}
+<h1>{{ case.id }}</h1>
+<a href="{{ url_for('cases') }}">\u2190 all cases</a>
+
+<div class="card">
+  <div class="result">
+    <div class="k">Expected category</div>
+    <div class="v"><span class="badge ok">{{ case.expected_category }}</span></div>
+
+    <div class="k">Difficulty</div>
+    <div class="v">{{ case.expected_difficulty }}</div>
+
+    <div class="k">Edge tags</div>
+    <div class="v">{{ case.edge_case_tags | join(", ") }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Input</h3>
+  <div class="prompt-box">{{ case.input }}</div>
+</div>
+
+<div class="card">
+  <h3>Ideal summary</h3>
+  <div class="prompt-box">{{ case.ideal_summary }}</div>
+</div>
+
+<div class="card">
+  <h3>Notes</h3>
+  <p>{{ case.notes }}</p>
+</div>
+
+<div class="card">
+  <h3>Try it</h3>
+  <form method="POST" action="{{ url_for('classify') }}">
+    <input type="hidden" name="email" value="{{ case.input }}">
+    <input type="hidden" name="prompt_version" value="v3">
+    <button type="submit">Classify with v3</button>
+  </form>
+</div>
+{% endblock %}

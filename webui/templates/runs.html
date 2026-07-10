@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Run records{% endblock %}
+{% block content %}
+<h1>Run records</h1>
+<p class="muted">{{ records|length }} run records on disk. The full eval pipeline writes a new record on every invocation.</p>
+
+{% if records %}
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>timestamp</th>
+        <th>label</th>
+        <th>accuracy</th>
+        <th>macro F1</th>
+        <th>summary sim</th>
+        <th>passed</th>
+        <th>errors</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+        <tr>
+          <td><code>{{ r.run_timestamp[:19] }}</code></td>
+          <td><code>{{ r.label }}</code></td>
+          <td>{{ "%.1f"|format(r.accuracy * 100) }}%</td>
+          <td>{{ "%.1f"|format(r.macro_f1 * 100) }}%</td>
+          <td>{{ "%.1f"|format(r.summary_sim * 100) }}%</td>
+          <td>{{ r.n_passed }}/{{ r.n_cases }}</td>
+          <td>{% if r.n_errors %}<span class="badge critical">{{ r.n_errors }}</span>{% else %}\u2014{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="card">
+    <p class="muted">No run records yet. Run <code>make eval</code> to generate the first one.</p>
+  </div>
+{% endif %}
+{% endblock %}

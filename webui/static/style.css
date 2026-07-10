@@ -1,0 +1,166 @@
+/* model-regression-detection - web UI styles
+   Deliberately vanilla CSS, no framework. The point of this app
+   is to be a demo surface for a project, not a showcase for a
+   design system. The styling is functional and quiet. */
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #212121;
+  background: #fafafa;
+  line-height: 1.5;
+}
+.container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+header {
+  background: #fff;
+  border-bottom: 1px solid #e0e0e0;
+  padding: 14px 0;
+  margin-bottom: 32px;
+}
+header .container { display: flex; align-items: center; gap: 32px; }
+.brand { font-weight: 700; color: #212121; text-decoration: none; font-size: 1.1em; }
+nav { display: flex; gap: 18px; }
+nav a {
+  color: #616161;
+  text-decoration: none;
+  font-size: 0.95em;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+nav a:hover { background: #f5f5f5; color: #212121; }
+
+main { padding-bottom: 64px; }
+footer {
+  border-top: 1px solid #e0e0e0;
+  padding: 24px 0;
+  margin-top: 64px;
+  color: #757575;
+  font-size: 0.85em;
+}
+footer a { color: #1565c0; }
+
+h1, h2, h3 { color: #212121; }
+h1 { font-size: 1.6em; margin: 0 0 8px 0; }
+h2 { font-size: 1.3em; margin: 32px 0 12px 0; }
+h3 { font-size: 1.05em; margin: 24px 0 8px 0; }
+
+a { color: #1565c0; }
+
+.card {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.muted { color: #757575; font-size: 0.9em; }
+
+textarea, input[type=text], select {
+  width: 100%;
+  font: inherit;
+  padding: 10px;
+  border: 1px solid #bdbdbd;
+  border-radius: 4px;
+  background: #fff;
+}
+textarea { min-height: 120px; resize: vertical; }
+
+button, .btn {
+  display: inline-block;
+  background: #1565c0;
+  color: #fff;
+  border: 0;
+  border-radius: 4px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:hover, .btn:hover { background: #0d47a1; }
+button:disabled { background: #bdbdbd; cursor: not-allowed; }
+
+table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+th, td {
+  border-bottom: 1px solid #e0e0e0;
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: #fafafa; font-weight: 600; font-size: 0.9em; }
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.85em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.badge.ok { background: #e8f5e9; color: #2e7d32; }
+.badge.warning { background: #fff3e0; color: #ef6c00; }
+.badge.critical { background: #ffebee; color: #c62828; }
+.badge.regression { background: #ffebee; color: #c62828; }
+.badge.improvement { background: #e3f2fd; color: #1565c0; }
+.badge.no_change { background: #f5f5f5; color: #616161; }
+
+.error {
+  background: #ffebee;
+  color: #c62828;
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin: 12px 0;
+}
+.success {
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin: 12px 0;
+}
+
+.result {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 12px 0;
+}
+.result .k { color: #757575; font-size: 0.9em; }
+.result .v { font-family: "SF Mono", Menlo, monospace; }
+
+.prompt-box {
+  background: #f5f5f5;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 12px;
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 0.85em;
+  white-space: pre-wrap;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.case-row td { font-size: 0.9em; }
+.case-row td.input { max-width: 360px; }
+
+.chat-input {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+.chat-input input { flex: 1; }
+.chat-log {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 16px;
+  min-height: 200px;
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 0.9em;
+  white-space: pre-wrap;
+}
+.chat-log .you { color: #1565c0; }
+.chat-log .bot { color: #2e7d32; }

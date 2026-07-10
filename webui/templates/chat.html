@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Ask the data{% endblock %}
+{% block content %}
+<h1>Ask the data</h1>
+<p class="muted">
+  A small function-calling agent over the eval system. Try questions like:
+</p>
+<ul class="muted">
+  <li><em>What's the latest run?</em></li>
+  <li><em>Which cases regressed between v1 and v3?</em></li>
+  <li><em>Show me CASE-0056</em></li>
+  <li><em>What's the drift status?</em></li>
+  <li><em>Compare v1 and v3</em></li>
+</ul>
+
+<div class="card">
+  <div class="chat-input">
+    <input type="text" id="q" placeholder="Ask a question about the eval system\u2026" autofocus>
+    <button id="ask">Ask</button>
+  </div>
+  <div class="chat-log" id="log">
+    <div class="muted">Conversation appears here. Questions run against the same data the CLI uses.</div>
+  </div>
+</div>
+
+<script>
+const log = document.getElementById("log");
+const input = document.getElementById("q");
+const ask = document.getElementById("ask");
+
+function append(role, text) {
+  const div = document.createElement("div");
+  div.className = role;
+  div.textContent = (role === "you" ? "you> " : "bot> ") + text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+async function ask_question() {
+  const q = input.value.trim();
+  if (!q) return;
+  append("you", q);
+  input.value = "";
+  ask.disabled = true;
+  try {
+    const r = await fetch("/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question: q}),
+    });
+    const data = await r.json();
+    if (data.error) {
+      append("bot", "Error: " + data.error);
+    } else {
+      append("bot", data.answer || "(no answer)");
+    }
+  } catch (e) {
+    append("bot", "Network error: " + e.message);
+  } finally {
+    ask.disabled = false;
+    input.focus();
+  }
+}
+
+ask.addEventListener("click", ask_question);
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") ask_question();
+});
+</script>
+{% endblock %}

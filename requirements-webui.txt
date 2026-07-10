@@ -1,0 +1,11 @@
+# Web UI dependencies. Flask + the chatbot module.
+#
+# Install with:  pip install -r requirements-webui.txt
+#
+# Why not in requirements.txt: the eval pipeline (the part that
+# runs in CI and the orchestrator) does not need a web framework.
+# Keeping Flask in its own file means the CI container stays slim
+# and CI runtimes don't pay the ~50MB cost of pulling Flask.
+
+flask>=3.0
+gunicorn>=21.0

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}HTML report{% endblock %}
+{% block content %}
+<h1>HTML diff report</h1>
+{% if error %}
+  <div class="error">{{ error }}</div>
+{% else %}
+  <p class="muted">The most recent self-contained HTML report from <code>{{ report_path }}</code>.</p>
+  <div class="card">
+    <a href="{{ url_for('static', filename='placeholder') }}" class="muted" style="display:none">noop</a>
+    <p>
+      Reports are server-side-rendered SVGs in a single HTML file.
+      <a href="/runs/REPORT-latest.html">View the raw report</a>
+      (the file in <code>runs/</code>).
+    </p>
+  </div>
+{% endif %}
+{% endblock %}
