@@ -1,0 +1,51 @@
+# docker-compose for local one-shot eval runs.
+#
+# This is not a long-running service. `docker compose up` runs the
+# eval once, writes the run record and HTML report to the host's
+# runs/ directory, and exits with the orchestrator's exit code.
+#
+# Usage:
+#   1. Create .env (gitignored) with GEMINI_API_KEY=... and
+#      optionally SLACK_WEBHOOK_URL=...
+#   2. docker compose run --rm eval       # default command
+#   3. docker compose run --rm eval --skip-eval --prompt v3
+#                                     # reuse the v3 run record
+#   4. docker compose run --rm eval --prompt v4 ...
+#                                     # any args after `eval` are
+#                                     passed to eval.run_eval
+#
+# Why `run --rm` instead of `up`? Because this is a job, not a
+# service. `--rm` removes the container after the run completes, so
+# we don't accumulate dead containers from repeated eval invocations.
+
+services:
+  eval:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: model-regression-detection:local
+    env_file:
+      - .env                       # GEMINI_API_KEY, SLACK_WEBHOOK_URL
+    environment:
+      # Defaults match the entrypoint. Override per-invocation via
+      # `docker compose run --rm eval --prompt v4 ...`.
+      BASELINE_RUN: BASELINE_v1_2026-07-07.json
+    volumes:
+      # Mount the host's runs/ so reports and run records persist
+      # across container runs. The container's /app/runs is otherwise
+      # ephemeral.
+      - ./runs:/app/runs
+      # Mount thresholds.yaml read-only so local edits show up
+      # without rebuilding the image. Optional but useful.
+      - ./eval/thresholds.yaml:/app/eval/thresholds.yaml:ro
+    # Drop privileges inside the container even if the image's USER
+    # is bypassed. Defense in depth.
+    security_opt:
+      - no-new-privileges:true
+    # Resource cap. The eval hits 75 cases at ~1.5s each = ~2 min
+    # wall time. 1 CPU and 1GB is plenty.
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M

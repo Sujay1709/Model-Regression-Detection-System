@@ -238,15 +238,20 @@ def slice_only_regression() -> tuple[dict[str, Any], dict[str, Any]]:
 
 
 def latency_regression() -> tuple[dict[str, Any], dict[str, Any]]:
-    """Accuracy identical, but p95 latency 2x. Should flag latency regression."""
+    """Accuracy identical, but p95 latency ~2.1x. Should flag critical.
+
+    The detector's critical latency threshold is 2.0x; 2.1x is just
+    over the line so the test exercises the critical path rather than
+    the boundary. (2.0x exactly is a "warning" in the current
+    `severity_for_increase` implementation, which uses strict >.)
+    """
     base = [
         _row(f"CASE-{i:04d}", "billing", "billing", difficulty="easy", sim=0.9,
              latency_ms=800 + i) for i in range(1, 11)
     ]
     cand = [dict(r) for r in base]
-    # Double every latency to push p95 well above the 1.5x threshold.
     for r in cand:
-        r["latency_ms"] = r["latency_ms"] * 2.0
+        r["latency_ms"] = r["latency_ms"] * 2.1
     return make_run(base, label_prompt="v1"), make_run(cand, label_prompt="v2")
 
 

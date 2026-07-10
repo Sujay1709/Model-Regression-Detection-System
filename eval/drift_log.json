@@ -1,0 +1,32 @@
+[
+  {
+    "timestamp": "2026-07-07T15:58:45.563077+00:00",
+    "prompt_version": "v1",
+    "model": "gemini-2.5-flash",
+    "n_cases": 75,
+    "accuracy": 0.96,
+    "macro_f1": 0.9809797729152567,
+    "summary_sim": 0.887425387598861,
+    "pass_rate": 0.96
+  },
+  {
+    "timestamp": "2026-07-08T08:50:32.835884+00:00",
+    "prompt_version": "v2",
+    "model": "gemini-2.5-flash",
+    "n_cases": 75,
+    "accuracy": 0.9733333333333334,
+    "macro_f1": 0.9702696973310393,
+    "summary_sim": 0.9362164082444265,
+    "pass_rate": 0.9733333333333334
+  },
+  {
+    "timestamp": "2026-07-08T09:04:12.257319+00:00",
+    "prompt_version": "v3",
+    "model": "gemini-2.5-flash",
+    "n_cases": 75,
+    "accuracy": 0.9866666666666667,
+    "macro_f1": 0.9954545454545455,
+    "summary_sim": 0.9206507619300975,
+    "pass_rate": 0.9866666666666667
+  }
+]

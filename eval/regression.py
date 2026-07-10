@@ -59,28 +59,63 @@ DEFAULT_THRESHOLDS_PATH = PROJECT_ROOT / "eval" / "thresholds.yaml"
 
 @dataclass(frozen=True)
 class Thresholds:
-    """Loaded from `eval/thresholds.yaml`. Treat as immutable."""
+    """Loaded from `eval/thresholds.yaml`. Treat as immutable.
+
+    Two-tier thresholding: most metrics expose both a `warn_*` (yellow
+    flag) and a `critical_*` (regression) value. The old single-tier
+    `max_*` keys are kept as fallbacks and as the "regression" tier in
+    the legacy verdict path. New code should use the `severity_*` and
+    `severity_for_drop` helpers below.
+    """
 
     # aggregate
     min_category_accuracy: float
     min_macro_f1: float
     min_mean_summary_similarity: float
+
+    # aggregate - two-tier (relative drops vs baseline)
+    warn_category_accuracy_drop: float
+    warn_macro_f1_drop: float
+    warn_mean_sim_drop: float
+    critical_category_accuracy_drop: float
+    critical_macro_f1_drop: float
+    critical_mean_sim_drop: float
+
+    # legacy single-tier aliases (kept for backward compatibility)
     max_category_accuracy_drop: float
     max_macro_f1_drop: float
     max_mean_sim_drop: float
 
-    # latency / cost
-    max_latency_p95_increase: float
-    max_total_tokens_increase: float
+    # latency / cost - two-tier (multiplicative)
+    warn_latency_p95_increase: float
+    critical_latency_p95_increase: float
+    warn_total_tokens_increase: float
+    critical_total_tokens_increase: float
     min_baseline_latency_p95_ms: float
 
-    # slices / dataset
-    max_slice_accuracy_drop: float
+    # legacy aliases
+    max_latency_p95_increase: float
+    max_total_tokens_increase: float
+
+    # slices - two-tier
+    warn_slice_accuracy_drop: float
+    critical_slice_accuracy_drop: float
     min_cases_for_slice_eval: int
     min_cases_for_alert: int
 
-    # flips
-    min_case_flips_to_alert: int
+    # legacy alias
+    max_slice_accuracy_drop: float
+
+    # flips - two-tier
+    warn_case_flips: int
+    critical_case_flips: int
+    min_case_flips_to_alert: int    # legacy alias
+
+    # drift detection (Phase 4)
+    drift_window: int
+    warn_drift_drop: float
+    critical_drift_drop: float
+    min_runs_for_drift: int
 
     # labels
     verdict_labels: dict[str, str]
@@ -89,28 +124,81 @@ class Thresholds:
     def load(cls, path: str | Path = DEFAULT_THRESHOLDS_PATH) -> "Thresholds":
         with open(path, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f) or {}
-        # Allow callers to override individual fields; used by tests.
-        try:
-            return cls(
-                min_category_accuracy=float(data["min_category_accuracy"]),
-                min_macro_f1=float(data["min_macro_f1"]),
-                min_mean_summary_similarity=float(data["min_mean_summary_similarity"]),
-                max_category_accuracy_drop=float(data["max_category_accuracy_drop"]),
-                max_macro_f1_drop=float(data["max_macro_f1_drop"]),
-                max_mean_sim_drop=float(data["max_mean_sim_drop"]),
-                max_latency_p95_increase=float(data["max_latency_p95_increase"]),
-                max_total_tokens_increase=float(data["max_total_tokens_increase"]),
-                min_baseline_latency_p95_ms=float(data["min_baseline_latency_p95_ms"]),
-                max_slice_accuracy_drop=float(data["max_slice_accuracy_drop"]),
-                min_cases_for_slice_eval=int(data["min_cases_for_slice_eval"]),
-                min_cases_for_alert=int(data["min_cases_for_alert"]),
-                min_case_flips_to_alert=int(data["min_case_flips_to_alert"]),
-                verdict_labels=dict(data.get("verdict_labels", {})),
-            )
-        except KeyError as exc:
-            raise ValueError(
-                f"thresholds file {path} is missing required key: {exc}"
-            ) from exc
+        d = data  # local alias for readability
+        return cls(
+            # aggregate floors
+            min_category_accuracy=float(d["min_category_accuracy"]),
+            min_macro_f1=float(d["min_macro_f1"]),
+            min_mean_summary_similarity=float(d["min_mean_summary_similarity"]),
+            # two-tier aggregate
+            warn_category_accuracy_drop=float(d["warn_category_accuracy_drop"]),
+            warn_macro_f1_drop=float(d["warn_macro_f1_drop"]),
+            warn_mean_sim_drop=float(d["warn_mean_sim_drop"]),
+            critical_category_accuracy_drop=float(d["critical_category_accuracy_drop"]),
+            critical_macro_f1_drop=float(d["critical_macro_f1_drop"]),
+            critical_mean_sim_drop=float(d["critical_mean_sim_drop"]),
+            # legacy aggregate
+            max_category_accuracy_drop=float(d["max_category_accuracy_drop"]),
+            max_macro_f1_drop=float(d["max_macro_f1_drop"]),
+            max_mean_sim_drop=float(d["max_mean_sim_drop"]),
+            # two-tier latency
+            warn_latency_p95_increase=float(d["warn_latency_p95_increase"]),
+            critical_latency_p95_increase=float(d["critical_latency_p95_increase"]),
+            warn_total_tokens_increase=float(d["warn_total_tokens_increase"]),
+            critical_total_tokens_increase=float(d["critical_total_tokens_increase"]),
+            min_baseline_latency_p95_ms=float(d["min_baseline_latency_p95_ms"]),
+            # legacy latency
+            max_latency_p95_increase=float(d["max_latency_p95_increase"]),
+            max_total_tokens_increase=float(d["max_total_tokens_increase"]),
+            # two-tier slice
+            warn_slice_accuracy_drop=float(d["warn_slice_accuracy_drop"]),
+            critical_slice_accuracy_drop=float(d["critical_slice_accuracy_drop"]),
+            min_cases_for_slice_eval=int(d["min_cases_for_slice_eval"]),
+            min_cases_for_alert=int(d["min_cases_for_alert"]),
+            # legacy slice
+            max_slice_accuracy_drop=float(d["max_slice_accuracy_drop"]),
+            # two-tier flips
+            warn_case_flips=int(d["warn_case_flips"]),
+            critical_case_flips=int(d["critical_case_flips"]),
+            min_case_flips_to_alert=int(d["min_case_flips_to_alert"]),
+            # drift
+            drift_window=int(d["drift_window"]),
+            warn_drift_drop=float(d["warn_drift_drop"]),
+            critical_drift_drop=float(d["critical_drift_drop"]),
+            min_runs_for_drift=int(d["min_runs_for_drift"]),
+            # labels
+            verdict_labels=dict(d.get("verdict_labels", {})),
+        )
+
+    def severity_for_drop(self, delta: float, warn: float, critical: float) -> str:
+        """Classify a (negative) delta against two thresholds.
+
+        Returns one of:
+          - "ok"             delta above warn threshold (improvement or small change)
+          - "warning"        delta in [critical, warn) - bad enough to flag
+          - "critical"       delta below critical - regression
+
+        Note: delta is expected to be signed. A negative delta (drop)
+        is what triggers warning/critical. A positive delta is
+        improvement - never flagged.
+        """
+        if delta >= -warn:
+            return "ok"
+        if delta >= -critical:
+            return "warning"
+        return "critical"
+
+    def severity_for_increase(self, ratio: float, warn: float, critical: float) -> str:
+        """Multiplicative version of severity_for_drop.
+
+        Returns "ok" | "warning" | "critical" based on whether the
+        ratio exceeds the warn / critical thresholds.
+        """
+        if ratio <= warn:
+            return "ok"
+        if ratio <= critical:
+            return "warning"
+        return "critical"
 
 
 # ----------------------------------------------------------------------------
@@ -133,6 +221,7 @@ class AggregateReport:
     candidate: dict[str, float]
     deltas: dict[str, float]            # candidate - baseline, signed
     verdict: str
+    severity: str                       # "ok" | "warning" | "critical"
     reasons: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
@@ -141,6 +230,7 @@ class AggregateReport:
             "candidate": self.candidate,
             "deltas": self.deltas,
             "verdict": self.verdict,
+            "severity": self.severity,
             "reasons": self.reasons,
         }
 
@@ -153,6 +243,7 @@ class SliceRow:
     candidate_accuracy: float
     delta: float
     verdict: str                        # per-slice
+    severity: str                       # "ok" | "warning" | "critical"
 
     def to_dict(self) -> dict[str, Any]:
         return self.__dict__.copy()
@@ -162,12 +253,14 @@ class SliceRow:
 class SlicesReport:
     rows: list[SliceRow]
     verdict: str
+    severity: str                       # worst of per-slice severities
     reasons: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "rows": [r.to_dict() for r in self.rows],
             "verdict": self.verdict,
+            "severity": self.severity,
             "reasons": self.reasons,
         }
 
@@ -180,6 +273,7 @@ class FlipsReport:
     n_fail_to_pass: int
     examples: list[dict[str, Any]]      # sample diffs for human review
     verdict: str
+    severity: str                       # "ok" | "warning" | "critical"
     reasons: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
@@ -190,6 +284,7 @@ class FlipsReport:
             "n_fail_to_pass": self.n_fail_to_pass,
             "examples": self.examples,
             "verdict": self.verdict,
+            "severity": self.severity,
             "reasons": self.reasons,
         }
 
@@ -205,6 +300,7 @@ class LatencyReport:
     p95_ratio: float                    # candidate / baseline
     token_ratio: float
     verdict: str
+    severity: str                       # "ok" | "warning" | "critical"
     reasons: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
@@ -223,6 +319,7 @@ class RegressionReport:
     flips: FlipsReport
     latency: LatencyReport | None       # None if no latency data
     overall_verdict: str
+    overall_severity: str               # worst of per-axis severities
     summary_lines: list[str]            # human-readable bullets
 
     def to_dict(self) -> dict[str, Any]:
@@ -237,11 +334,18 @@ class RegressionReport:
             "flips": self.flips.to_dict(),
             "latency": self.latency.to_dict() if self.latency else None,
             "overall_verdict": self.overall_verdict,
+            "overall_severity": self.overall_severity,
             "summary_lines": self.summary_lines,
         }
 
     def is_regression(self) -> bool:
         return self.overall_verdict == VERDICT_REGRESSION
+
+    def is_warning(self) -> bool:
+        return self.overall_severity == "warning"
+
+    def is_critical(self) -> bool:
+        return self.overall_severity == "critical"
 
 
 # ----------------------------------------------------------------------------
@@ -280,6 +384,16 @@ def _verdict_worst(verdicts: Sequence[str]) -> str:
         VERDICT_REGRESSION: 2,
     }
     return max(verdicts, key=lambda v: rank.get(v, 0)) if verdicts else VERDICT_NO_CHANGE
+
+
+_SEVERITY_RANK = {"ok": 0, "warning": 1, "critical": 2}
+
+
+def _worst_severity(severities: Sequence[str]) -> str:
+    """Pick the most-severe severity. ok < warning < critical."""
+    if not severities:
+        return "ok"
+    return max(severities, key=lambda s: _SEVERITY_RANK.get(s, 0))
 
 
 # ----------------------------------------------------------------------------
@@ -357,11 +471,41 @@ def _compute_aggregate(
             verdict = VERDICT_IMPROVEMENT
             reasons.append("all aggregate metrics improved vs baseline")
 
+    # Two-tier severity: classify each metric's drop using the
+    # warn/critical thresholds. The worst of the three wins.
+    severities = [
+        t.severity_for_drop(
+            deltas["category_accuracy"],
+            t.warn_category_accuracy_drop,
+            t.critical_category_accuracy_drop,
+        ),
+        t.severity_for_drop(
+            deltas["macro_f1"],
+            t.warn_macro_f1_drop,
+            t.critical_macro_f1_drop,
+        ),
+        t.severity_for_drop(
+            deltas["mean_summary_similarity"],
+            t.warn_mean_sim_drop,
+            t.critical_mean_sim_drop,
+        ),
+    ]
+    severity = _worst_severity(severities)
+    if severity == "warning":
+        reasons.append(
+            "aggregate dropped within warn band (3-8pp) on one or more metrics"
+        )
+    elif severity == "critical":
+        reasons.append(
+            "aggregate dropped by >8pp on one or more metrics"
+        )
+
     return AggregateReport(
         baseline=baseline_view,
         candidate=candidate_view,
         deltas=deltas,
         verdict=verdict,
+        severity=severity,
         reasons=reasons,
     )
 
@@ -425,18 +569,25 @@ def _compute_flips(
 
     verdict = VERDICT_NO_CHANGE
     reasons: list[str] = []
-    if n_p2f >= t.min_case_flips_to_alert and n_p2f > n_f2p * 2:
+    severity = "ok"
+    if n_p2f >= t.critical_case_flips and n_p2f > n_f2p * 2:
         verdict = VERDICT_REGRESSION
+        severity = "critical"
         reasons.append(
-            f"{n_p2f} cases flipped pass->fail (>= {t.min_case_flips_to_alert}) "
+            f"{n_p2f} cases flipped pass->fail (>= {t.critical_case_flips}) "
             f"and exceeds fail->pass ({n_f2p})"
+        )
+    elif n_p2f >= t.warn_case_flips:
+        verdict = VERDICT_REGRESSION
+        severity = "warning" if n_p2f < t.critical_case_flips else "critical"
+        reasons.append(
+            f"{n_p2f} cases flipped pass->fail (>= {t.warn_case_flips} warn band)"
         )
     elif n_p2f > 0:
         reasons.append(
-            f"{n_p2f} cases flipped pass->fail (below alert threshold "
-            f"{t.min_case_flips_to_alert}; yellow flag only)"
+            f"{n_p2f} cases flipped pass->fail (below warn threshold; info only)"
         )
-    if n_f2p > n_p2f * 2 and n_f2p >= t.min_case_flips_to_alert:
+    if n_f2p > n_p2f * 2 and n_f2p >= t.critical_case_flips:
         # Net improvement.
         if verdict != VERDICT_REGRESSION:
             verdict = VERDICT_IMPROVEMENT
@@ -449,6 +600,7 @@ def _compute_flips(
         n_fail_to_pass=n_f2p,
         examples=examples,
         verdict=verdict,
+        severity=severity,
         reasons=reasons,
     )
 
@@ -474,12 +626,15 @@ def _compute_slices(
         b_acc = float(b.get("category_accuracy", 0.0))
         c_acc = float(c.get("category_accuracy", 0.0))
         delta = c_acc - b_acc
-        if delta <= -t.max_slice_accuracy_drop:
+        if delta <= -t.critical_slice_accuracy_drop:
             verdict = VERDICT_REGRESSION
-        elif delta >= t.max_slice_accuracy_drop:
+        elif delta >= t.critical_slice_accuracy_drop:
             verdict = VERDICT_IMPROVEMENT
         else:
             verdict = VERDICT_NO_CHANGE
+        severity = t.severity_for_drop(
+            delta, t.warn_slice_accuracy_drop, t.critical_slice_accuracy_drop
+        )
         rows.append(SliceRow(
             name=name,
             n_cases=n_cases,
@@ -487,16 +642,18 @@ def _compute_slices(
             candidate_accuracy=c_acc,
             delta=delta,
             verdict=verdict,
+            severity=severity,
         ))
 
     overall = _verdict_worst([r.verdict for r in rows]) if rows else VERDICT_NO_CHANGE
+    severity = _worst_severity([r.severity for r in rows]) if rows else "ok"
     reasons: list[str] = []
     regressed = [r.name for r in rows if r.verdict == VERDICT_REGRESSION]
     if regressed:
         reasons.append(
             f"{len(regressed)} slice(s) regressed: {', '.join(regressed)}"
         )
-    return SlicesReport(rows=rows, verdict=overall, reasons=reasons)
+    return SlicesReport(rows=rows, verdict=overall, severity=severity, reasons=reasons)
 
 
 def _compute_latency(
@@ -526,20 +683,37 @@ def _compute_latency(
 
     verdict = VERDICT_NO_CHANGE
     reasons: list[str] = []
+    # Two-tier severity for each axis, worst of wins.
+    p95_sev = (
+        t.severity_for_increase(
+            p95_ratio,
+            t.warn_latency_p95_increase,
+            t.critical_latency_p95_increase,
+        )
+        if b_p95 >= t.min_baseline_latency_p95_ms
+        else "ok"
+    )
+    tok_sev = t.severity_for_increase(
+        token_ratio, t.warn_total_tokens_increase, t.critical_total_tokens_increase
+    )
+    severity = _worst_severity([p95_sev, tok_sev])
+    if severity == "critical":
+        verdict = VERDICT_REGRESSION
+    elif severity == "warning":
+        # Latency/cost alone rarely blocks a deploy, but surface it.
+        verdict = VERDICT_NO_CHANGE  # not a hard regression
     if (
-        p95_ratio > t.max_latency_p95_increase
+        p95_sev != "ok"
         and b_p95 >= t.min_baseline_latency_p95_ms
     ):
-        verdict = VERDICT_REGRESSION
         reasons.append(
             f"p95 latency {c_p95:.0f}ms is {p95_ratio:.2f}x baseline "
-            f"{b_p95:.0f}ms (limit {t.max_latency_p95_increase:.2f}x)"
+            f"{b_p95:.0f}ms ({p95_sev})"
         )
-    if token_ratio > t.max_total_tokens_increase:
-        verdict = VERDICT_REGRESSION
+    if tok_sev != "ok":
         reasons.append(
             f"total tokens {c_tok} is {token_ratio:.2f}x baseline "
-            f"{b_tok} (limit {t.max_total_tokens_increase:.2f}x)"
+            f"{b_tok} ({tok_sev})"
         )
     if verdict == VERDICT_NO_CHANGE and p95_ratio < 0.8 and token_ratio < 0.9:
         verdict = VERDICT_IMPROVEMENT
@@ -555,6 +729,7 @@ def _compute_latency(
         p95_ratio=p95_ratio,
         token_ratio=token_ratio,
         verdict=verdict,
+        severity=severity,
         reasons=reasons,
     )
 
@@ -605,7 +780,11 @@ def compare_runs(
             verdicts.append(lat.verdict)
         overall = _verdict_worst(verdicts)
 
-    summary_lines = _format_summary_lines(agg, slc, flp, lat, overall)
+    overall_severity = _worst_severity([
+        agg.severity, slc.severity, flp.severity,
+        *( [lat.severity] if lat is not None else [] ),
+    ])
+    summary_lines = _format_summary_lines(agg, slc, flp, lat, overall, overall_severity)
     return RegressionReport(
         baseline_path=baseline_path,
         candidate_path=candidate_path,
@@ -617,6 +796,7 @@ def compare_runs(
         flips=flp,
         latency=lat,
         overall_verdict=overall,
+        overall_severity=overall_severity,
         summary_lines=summary_lines,
     )
 
@@ -627,40 +807,43 @@ def _format_summary_lines(
     flp: FlipsReport,
     lat: LatencyReport | None,
     overall: str,
+    severity: str = "ok",
 ) -> list[str]:
     lines: list[str] = []
     a = agg.deltas
     lines.append(
         f"aggregate: accuracy {a['category_accuracy']:+.3f}  "
-        f"f1 {a['macro_f1']:+.3f}  sim {a['mean_summary_similarity']:+.3f}"
+        f"f1 {a['macro_f1']:+.3f}  sim {a['mean_summary_similarity']:+.3f}  "
+        f"[{agg.severity}]"
     )
     if slc.rows:
         bad = [r for r in slc.rows if r.verdict == VERDICT_REGRESSION]
         if bad:
             lines.append(
                 "regressed slices: " + ", ".join(
-                    f"{r.name} ({r.delta:+.3f})" for r in bad
+                    f"{r.name} ({r.delta:+.3f}, {r.severity})" for r in bad
                 )
             )
     lines.append(
-        f"case flips: pass->fail {flp.n_pass_to_fail}  fail->pass {flp.n_fail_to_pass}"
+        f"case flips: pass->fail {flp.n_pass_to_fail}  fail->pass {flp.n_fail_to_pass}  "
+        f"[{flp.severity}]"
     )
     if lat is not None:
         lines.append(
             f"latency: p95 {lat.candidate_p95_ms:.0f}ms "
             f"(x{lat.p95_ratio:.2f})  tokens {lat.candidate_total_tokens} "
-            f"(x{lat.token_ratio:.2f})"
+            f"(x{lat.token_ratio:.2f})  [{lat.severity}]"
         )
     if overall == VERDICT_INSUFFICIENT:
         lines.append(
             "OVERALL: insufficient_data (n_cases below min_cases_for_alert)"
         )
     elif overall == VERDICT_REGRESSION:
-        lines.append("OVERALL: REGRESSION")
+        lines.append(f"OVERALL: REGRESSION  severity={severity}")
     elif overall == VERDICT_IMPROVEMENT:
-        lines.append("OVERALL: improvement")
+        lines.append(f"OVERALL: improvement  severity={severity}")
     else:
-        lines.append("OVERALL: no_significant_change")
+        lines.append(f"OVERALL: no_significant_change  severity={severity}")
     return lines
 
 
@@ -710,9 +893,18 @@ def main(argv: list[str] | None = None) -> int:
         _print_report(report)
     else:
         print(report.overall_verdict)
-    # Exit codes: 0 ok, 1 regression, 2 insufficient data, 3 error.
-    if report.overall_verdict == VERDICT_REGRESSION:
-        return 1
+    # Exit codes:
+    #   0  ok
+    #   10 warning  (overall_severity == "warning")
+    #   20 critical (overall_severity == "critical")
+    #   2  insufficient_data
+    #   3  error
+    # The split between 10 and 20 lets CI distinguish a soft signal
+    # ("this is worth a look") from a hard stop ("this is broken").
+    if report.overall_severity == "critical":
+        return 20
+    if report.overall_severity == "warning":
+        return 10
     if report.overall_verdict == VERDICT_INSUFFICIENT:
         return 2
     return 0

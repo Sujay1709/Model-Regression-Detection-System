@@ -23,34 +23,75 @@
 # the last run? If not, look harder.
 
 # ---- aggregate (overall-run) thresholds ----------------------------------
-min_category_accuracy: 0.80          # hard floor: < 80% is always a regression
+# Two tiers: a "warning" tier and a "critical" tier. Either fires a
+# regression verdict; the tier is propagated to the report and to the
+# Slack alert so the on-call can tell the difference between "this
+# might be worth a look" and "this is definitely broken."
+#
+# Why 3% and 8%? A 3% drop on a 75-case eval is roughly 2 cases flipping
+# in the same direction. That's the smallest delta you can detect with
+# any confidence at this sample size. 8% is roughly 6 cases - well above
+# noise and usually points to a real prompt or model change. Tune as the
+# dataset grows: with 200+ cases, drop warn to 2% and keep critical at 5%.
+min_category_accuracy: 0.80          # hard floor: < 80% is always critical
 min_macro_f1: 0.75                  # hard floor for macro F1
 min_mean_summary_similarity: 0.60   # hard floor for summary quality
-max_category_accuracy_drop: 0.05    # > 5pt drop vs baseline = regression
-max_macro_f1_drop: 0.05             # > 5pt drop vs baseline = regression
-max_mean_sim_drop: 0.05             # > 5pt drop vs baseline = regression
+
+warn_category_accuracy_drop: 0.03   # > 3pt drop vs baseline = WARNING
+warn_macro_f1_drop: 0.03            # > 3pt drop vs baseline = WARNING
+warn_mean_sim_drop: 0.03            # > 3pt drop vs baseline = WARNING
+critical_category_accuracy_drop: 0.08  # > 8pt drop = CRITICAL
+critical_macro_f1_drop: 0.08           # > 8pt drop = CRITICAL
+critical_mean_sim_drop: 0.08           # > 8pt drop = CRITICAL
+
+# Legacy keys preserved for backward compatibility with the Phase 3
+# detector. New code should use the warn_/critical_ keys above.
+max_category_accuracy_drop: 0.05
+max_macro_f1_drop: 0.05
+max_mean_sim_drop: 0.05
 
 # ---- latency / cost thresholds (multiplicative) --------------------------
-max_latency_p95_increase: 1.50      # 50% slower at p95 = regression
-max_total_tokens_increase: 2.50     # 150% more tokens = regression. Bumped from 1.20 after v1->v3 diff showed the v3 prompt genuinely costs 2.13x more tokens for +2.7pp accuracy, +1.4pp F1, +3.3pp sim. 1.20 was a guess; 2.50 matches the observed cost of legitimate prompt upgrades and leaves headroom for future prompts that need a few more few-shot examples.
+warn_latency_p95_increase: 1.30         # 30% slower at p95 = WARNING
+critical_latency_p95_increase: 2.00     # 2x slower at p95 = CRITICAL
+warn_total_tokens_increase: 1.50        # 50% more tokens = WARNING
+critical_total_tokens_increase: 3.00    # 3x more tokens = CRITICAL
 # Absolute latency floor below which we ignore latency changes.
 # Free-tier p95 noise on Gemini is ~15-25%; if baseline is 800ms
 # a 50% increase is still well within natural variance.
 min_baseline_latency_p95_ms: 500    # don't apply latency rule below this
 
+# Legacy keys for backward compatibility.
+max_latency_p95_increase: 1.50      # alias for critical
+max_total_tokens_increase: 2.50     # 150% more tokens = regression. Bumped from 1.20 after v1->v3 diff showed the v3 prompt genuinely costs 2.13x more tokens for +2.7pp accuracy, +1.4pp F1, +3.3pp sim. 1.20 was a guess; 2.50 matches the observed cost of legitimate prompt upgrades and leaves headroom for future prompts that need a few more few-shot examples.
+
 # ---- slice-level thresholds (the hidden-regression catchers) -------------
-max_slice_accuracy_drop: 0.15       # > 15pt drop in ANY slice = regression
+warn_slice_accuracy_drop: 0.08         # > 8pt drop in any slice = WARNING
+critical_slice_accuracy_drop: 0.20     # > 20pt drop in any slice = CRITICAL
 min_cases_for_slice_eval: 3         # ignore slices with fewer cases
 min_cases_for_alert: 5              # need >= 5 total cases to issue a verdict
 
-# ---- per-case flip thresholds --------------------------------------------
-min_case_flips_to_alert: 3          # need >= 3 pass->fail flips to call it
-                                    # a regression; 1-2 is a yellow flag,
-                                    # not a red one
+# Legacy key for backward compatibility.
+max_slice_accuracy_drop: 0.15
 
-# ---- classification of verdicts (informational) --------------------------
+# ---- per-case flip thresholds --------------------------------------------
+warn_case_flips: 1                   # 1+ pass->fail flips = WARNING note in report
+critical_case_flips: 3               # 3+ pass->fail flips = CRITICAL
+min_case_flips_to_alert: 3           # legacy alias
+
+# ---- drift detection (Phase 4) -------------------------------------------
+# Drift looks at a rolling window of N runs and fires when the average
+# moves enough that no single run did. Tuned for "this happened over
+# the last two weeks" - weekly cadence with a 7-run window.
+drift_window: 7                      # rolling window size
+warn_drift_drop: 0.02                # 2pt drop in rolling avg = WARNING
+critical_drift_drop: 0.05            # 5pt drop in rolling avg = CRITICAL
+min_runs_for_drift: 4                # need at least 4 runs to evaluate drift
+
+# ---- severity labels (informational) -------------------------------------
 verdict_labels:
   no_change: "no_significant_change"
   regression: "regression"
   improvement: "improvement"
   insufficient: "insufficient_data"
+  warning: "warning"
+  critical: "critical"

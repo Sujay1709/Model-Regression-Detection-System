@@ -1,0 +1,307 @@
+name: eval
+
+# Run the eval pipeline on every PR that touches the prompt or the
+# detector config. The action:
+#   1. Checks out the PR
+#   2. Installs Python + the eval dependencies
+#   3. Runs the offline test suite (must pass before the eval runs)
+#   4. Runs the eval against the golden dataset using the prompt version
+#      named in the PR title (or v3 if the title is silent)
+#   5. Diffs the new run against the v1 baseline
+#   6. Posts a summary comment on the PR with pass/warn/fail status
+#   7. Blocks the merge if the combined severity is "critical"
+#
+# The comment is always posted (ok, warning, critical) so reviewers see
+# the same data they would see in a local run. The gate is the merge
+# check, not the comment.
+
+on:
+  pull_request:
+    paths:
+      - "prompts/**"
+      - "data/**"
+      - "eval/thresholds.yaml"
+      - "eval/runner.py"
+      - "eval/regression.py"
+      - "eval/report.py"
+      - "eval/alert.py"
+      - "eval/drift.py"
+      - "eval/run_eval.py"
+      - "classifier.py"
+      - ".github/workflows/eval.yml"
+
+# Cancel in-progress runs for the same PR when a new commit is pushed.
+concurrency:
+  group: eval-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+# Restrict default token scopes; the comment job needs `pull-requests: write`
+# which is set explicitly below.
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  BASELINE_RUN: "BASELINE_v1_2026-07-07.json"
+
+jobs:
+  eval:
+    name: Run eval + diff vs baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write   # needed to post the PR comment
+
+    steps:
+      - name: Check out PR
+        uses: actions/checkout@v4
+        with:
+          # Need the full history so we can find the v1 baseline
+          # run record at the PR base. The depth=1 default would
+          # only fetch the head commit.
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Run offline test suite
+        # The test suite must pass before the eval runs. If a PR
+        # breaks the detector, we want to know that first - the eval
+        # output is meaningless if the detector itself is broken.
+        run: |
+          python -m pytest tests/ -v
+
+      - name: Determine prompt version to test
+        id: prompt
+        # Convention: PR title starts with "prompt: vN" (e.g.
+        # "prompt: v4 - tighten billing/technical boundary"). If
+        # the title is silent, default to v3.
+        run: |
+          title="${{ github.event.pull_request.title }}"
+          if echo "$title" | grep -qE '^prompt:[[:space:]]*v[0-9]+'; then
+            echo "value=$(echo "$title" | sed -E 's/^prompt:[[:space:]]*(v[0-9]+).*/\1/')" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=v3" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check baseline run record exists
+        # The baseline is a committed run record (not a regenerated
+        # one) so the diff is reproducible. If it's missing, fail
+        # loudly - this is a config error, not a regression.
+        run: |
+          if [ ! -f "runs/${{ env.BASELINE_RUN }}" ]; then
+            echo "::error::Baseline run record runs/${{ env.BASELINE_RUN }} not found."
+            echo "::error::Either commit a baseline to runs/ or update env.BASELINE_RUN in this workflow."
+            exit 1
+          fi
+
+      - name: Run eval
+        id: eval
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        # --skip-eval would reuse an existing record; here we want
+        # the real eval to run against the PR's prompt changes. We
+        # pass --no-alert because we don't want the eval run to also
+        # post to Slack - the PR comment is the notification channel
+        # for the PR context. The orchestrator still updates the
+        # drift log; that's intentional.
+        run: |
+          set -o pipefail
+          python -m eval.run_eval \
+            --prompt ${{ steps.prompt.outputs.value }} \
+            --model gemini-2.5-flash \
+            --dataset data/golden_dataset_v0.2.0.json \
+            --baseline runs/${{ env.BASELINE_RUN }} \
+            --no-alert 2>&1 | tee eval.log
+          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Find the new run record
+        id: find_run
+        # The runner writes <timestamp>_<prompt>_<model>.json. The
+        # most recent one for our (prompt, model) is the candidate.
+        run: |
+          run_path=$(python - <<'PY'
+          import json
+          from pathlib import Path
+          runs_dir = Path("runs")
+          prompt = "${{ steps.prompt.outputs.value }}"
+          model = "gemini-2.5-flash"
+          matches = []
+          for p in runs_dir.glob("*.json"):
+              try:
+                  d = json.loads(p.read_text(encoding="utf-8"))
+              except Exception:
+                  continue
+              if d.get("prompt_version") == prompt and d.get("model") == model and "rows" in d:
+                  matches.append((d.get("run_timestamp", ""), p))
+          matches.sort()
+          print(matches[-1][1] if matches else "")
+          PY
+          )
+          echo "value=$run_path" >> "$GITHUB_OUTPUT"
+
+      - name: Find the HTML report
+        id: find_report
+        # The orchestrator writes REPORT_<timestamp>_<prompt>_vs_<baseline_prompt>.html
+        run: |
+          report_path=$(python - <<'PY'
+          from pathlib import Path
+          import re
+          prompt = "${{ steps.prompt.outputs.value }}"
+          reports = sorted(Path("runs").glob(f"REPORT_*_{prompt}_vs_*.html"))
+          print(reports[-1] if reports else "")
+          PY
+          )
+          echo "value=$report_path" >> "$GITHUB_OUTPUT"
+
+      - name: Render PR summary
+        id: summary
+        # Pull the headline numbers out of the run record and the
+        # report path so we can format a compact summary for the
+        # comment. We don't render the full HTML in the comment -
+        # we just link to it (it'll be available as a workflow
+        # artifact, see below).
+        run: |
+          python - <<'PY' > summary.md
+          import json
+          from pathlib import Path
+          run_path = Path("${{ steps.find_run.outputs.value }}")
+          if not run_path.exists():
+              print("Eval run record not found.")
+              raise SystemExit(1)
+          run = json.loads(run_path.read_text())
+          agg = run["aggregate"]
+          print("## Eval results")
+          print()
+          print(f"- **prompt**: `{run.get('prompt_version', '?')}`")
+          print(f"- **model**: `{run.get('model', '?')}`")
+          print(f"- **dataset**: `{run.get('dataset_version', '?')}`  ({run.get('n_cases', 0)} cases)")
+          print()
+          print("| metric | value |")
+          print("|---|---|")
+          print(f"| category accuracy | {agg['category_accuracy']*100:.1f}% ({len(agg['passed_ids'])}/{run['n_cases']} passed) |")
+          print(f"| macro F1 | {agg['macro_f1']*100:.1f}% |")
+          print(f"| mean summary similarity | {agg['mean_summary_similarity']*100:.1f}% |")
+          if agg.get("n_errors", 0):
+              print(f"| per-row errors | {agg['n_errors']} |")
+          print()
+          print("> Full HTML report is attached as a workflow artifact below.")
+          PY
+          cat summary.md
+
+      - name: Compute combined severity
+        id: severity
+        # Re-read the orchestrator's exit code and the report. We
+        # need a single severity string ("ok" / "warning" /
+        # "critical") for the merge gate.
+        run: |
+          ec=${{ steps.eval.outputs.exit_code }}
+          case "$ec" in
+            0)  echo "value=ok"       >> "$GITHUB_OUTPUT" ;;
+            10) echo "value=warning"  >> "$GITHUB_OUTPUT" ;;
+            20) echo "value=critical" >> "$GITHUB_OUTPUT" ;;
+            *)  echo "value=error"    >> "$GITHUB_OUTPUT" ;;
+          esac
+          echo "exit_code=$ec" >> "$GITHUB_OUTPUT"
+
+      - name: Decide merge status
+        id: gate
+        # The merge gate: critical -> fail. Warning is allowed to
+        # merge with the comment as the review record. ok is
+        # trivially allowed.
+        run: |
+          sev=${{ steps.severity.outputs.value }}
+          if [ "$sev" = "critical" ]; then
+            echo "::error::Eval severity is CRITICAL. Merge blocked."
+            echo "blocked=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "blocked=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload HTML report as artifact
+        # The HTML report is uploaded as a workflow artifact so
+        # reviewers can download it from the PR's checks page.
+        # 30-day retention is fine for an eval artifact.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: ${{ steps.find_report.outputs.value }}
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload eval log as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-log
+          path: eval.log
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Post PR comment
+        # Always post, even on critical. The comment is the record
+        # of what the eval saw, regardless of the merge decision.
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const summary = fs.readFileSync('summary.md', 'utf-8');
+            const sev = '${{ steps.severity.outputs.value }}';
+            const ec = '${{ steps.severity.outputs.exit_code }}';
+            const reportPath = '${{ steps.find_report.outputs.value }}';
+            const emoji = sev === 'critical' ? '🚨' : sev === 'warning' ? '⚠️' : '✅';
+            const body = [
+              `${emoji} **Eval severity: ${sev}**  (exit ${ec})`,
+              '',
+              summary,
+              '',
+              `Full report: \`${reportPath}\` (also attached as workflow artifact).`,
+            ].join('\n');
+
+            // Find any existing eval comment to update in place
+            // (don't spam the PR with one comment per push).
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+            });
+            const marker = '<!-- eval-bot -->';
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            const tagged = marker + '\n' + body;
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body: tagged,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: tagged,
+              });
+            }
+
+      - name: Fail the job on critical
+        # This is what actually blocks the merge - GH Actions treats
+        # a failed required check as a merge blocker.
+        if: steps.gate.outputs.blocked == 'true'
+        run: |
+          echo "::error title=Eval gate::Combined severity is critical. See the PR comment for details."
+          exit 1

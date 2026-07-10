@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Regression report - v3_gemini-2.5-flash vs v1_gemini-2.5-flash</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 32px; max-width: 960px; color: #212121; line-height: 1.5;
+    }
+    h1, h2, h3 { color: #212121; }
+    .meta { color: #616161; font-size: 0.9em; margin-bottom: 16px; }
+    .meta code { background: #f5f5f5; padding: 1px 5px; border-radius: 3px; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 4px;
+      font-weight: 600; font-size: 0.9em; margin-right: 6px;
+    }
+    table {
+      border-collapse: collapse; width: 100%; margin: 12px 0 24px 0;
+    }
+    th, td {
+      border-bottom: 1px solid #e0e0e0; padding: 8px 10px; text-align: left;
+      vertical-align: top;
+    }
+    th { background: #fafafa; font-weight: 600; font-size: 0.9em; }
+    tr.flip { background: #fff8f8; }
+    .sev {
+      display: inline-block; padding: 2px 8px; border-radius: 3px;
+      font-size: 0.8em; font-weight: 600; text-transform: uppercase;
+    }
+    .expected { color: #1565c0; font-weight: 600; }
+    .baseline { color: #2e7d32; }
+    .candidate.bad { color: #c62828; font-weight: 600; }
+    .reasons { background: #fafafa; padding: 12px 24px; border-radius: 4px; }
+    .reasons li { margin: 4px 0; }
+    .chart-wrap { background: #fff; border: 1px solid #e0e0e0; padding: 12px; border-radius: 4px; }
+    code { font-family: "SF Mono", Menlo, monospace; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <h1>Regression report</h1>
+  <div class="meta">
+    <strong>baseline:</strong> <code>runs/BASELINE_v1_2026-07-07.json</code>
+    &middot; <strong>candidate:</strong> <code>runs/v3_gemini-2.5-flash</code>
+    &middot; <strong>n_cases:</strong> 75
+    <br/>
+    <span class="badge" style="background:#fff3e0; color:#ef6c00">
+      severity: warning
+    </span>
+    <span class="badge" style="background:#fff; color:#c62828; border:1px solid #c62828">
+      verdict: regression
+    </span>
+  </div>
+
+  <h2>Scorecard</h2>
+  <table>
+    <thead>
+      <tr><th>metric</th><th>baseline</th><th>candidate</th><th>delta</th></tr>
+    </thead>
+    <tbody><tr><td>Category accuracy</td><td>96.0%</td><td>98.7%</td><td><span style="color:#2e7d32; font-weight:600">+0.027</span></td></tr><tr><td>Macro F1</td><td>98.1%</td><td>99.5%</td><td><span style="color:#2e7d32; font-weight:600">+0.014</span></td></tr><tr><td>Mean summary similarity</td><td>88.7%</td><td>92.1%</td><td><span style="color:#2e7d32; font-weight:600">+0.033</span></td></tr><tr><td>p95 latency (ms)</td><td>2,019</td><td>1,943</td><td><span style="color:#2e7d32; font-weight:600">-76</span></td></tr><tr><td>Total tokens</td><td>19,859</td><td>42,249</td><td><span style="color:#c62828; font-weight:600">+22390</span></td></tr></tbody>
+  </table>
+
+  <h2>Per-slice accuracy</h2>
+  <table>
+    <thead>
+      <tr><th>slice</th><th>n</th><th>baseline</th><th>candidate</th><th>delta</th><th>severity</th></tr>
+    </thead>
+    <tbody><tr><td>difficulty:easy</td><td>17</td><td>100.0%</td><td>100.0%</td><td style="color:#757575">+0.000</td><td><span class="sev" style="background:#e8f5e9; color:#2e7d32">ok</span></td></tr><tr><td>difficulty:hard</td><td>30</td><td>93.3%</td><td>96.7%</td><td style="color:#2e7d32">+0.033</td><td><span class="sev" style="background:#e8f5e9; color:#2e7d32">ok</span></td></tr><tr><td>difficulty:medium</td><td>28</td><td>96.4%</td><td>100.0%</td><td style="color:#2e7d32">+0.036</td><td><span class="sev" style="background:#e8f5e9; color:#2e7d32">ok</span></td></tr><tr><td>tag:ambiguous</td><td>12</td><td>75.0%</td><td>91.7%</td><td style="color:#2e7d32">+0.167</td><td><span class="sev" style="background:#e8f5e9; color:#2e7d32">ok</span></td></tr><tr><td>tag:mixed_language</td><td>5</td><td>100.0%</td><td>100.0%</td><td style="color:#757575">+0.000</td><td><span class="sev" style="background:#e8f5e9; color:#2e7d32">ok</span></td></tr><tr><td>tag:none</td><td>37</td><td>100.0%</td><td>100.0%</td><td style="color:#757575">+0.000</td><td><span class="sev" style="background:#e8f5e9; color:#2e7d32">ok</span></td></tr><tr><td>tag:sarcasm</td><td>7</td><td>100.0%</td><td>100.0%</td><td style="color:#757575">+0.000</td><td><span class="sev" style="background:#e8f5e9; color:#2e7d32">ok</span></td></tr><tr><td>tag:typos</td><td>7</td><td>100.0%</td><td>100.0%</td><td style="color:#757575">+0.000</td><td><span class="sev" style="background:#e8f5e9; color:#2e7d32">ok</span></td></tr><tr><td>tag:very_short</td><td>9</td><td>100.0%</td><td>100.0%</td><td style="color:#757575">+0.000</td><td><span class="sev" style="background:#e8f5e9; color:#2e7d32">ok</span></td></tr></tbody>
+  </table>
+
+  <h2>Regressed cases (pass &rarr; fail)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>id</th><th>input (truncated)</th><th>expected</th>
+        <th>baseline</th><th>candidate</th><th>sim</th><th>error</th>
+      </tr>
+    </thead>
+    <tbody><tr class="flip"><td><code>CASE-0020</code></td><td>(input not in run record)</td><td><span class="expected">?</span></td><td><span class="baseline">?</span></td><td><span class="candidate bad">?</span></td><td>0.0%</td><td></td></tr></tbody>
+  </table>
+
+  <h2>Why</h2>
+  <ul class="reasons"><li>1 cases flipped pass-&gt;fail (&gt;= 1 warn band)</li><li>3 cases flipped fail-&gt;pass (net improvement)</li><li>total tokens 42249 is 2.13x baseline 19859 (warning)</li></ul>
+
+  <h2>Trend (last 7 runs)</h2>
+  <div class="chart-wrap"><svg width="720" height="220" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220"><g transform="translate(40,20)"><rect x="0" y="-10" width="12" height="2" fill="#1565c0" /><text x="18" y="-5" font-size="11" fill="#424242">accuracy</text><rect x="80" y="-10" width="12" height="2" fill="#6a1b9a" /><text x="98" y="-5" font-size="11" fill="#424242">macro F1</text><rect x="170" y="-10" width="12" height="2" fill="#2e7d32" /><text x="188" y="-5" font-size="11" fill="#424242">summary sim</text></g><line x1="40" y1="180.0" x2="680" y2="180.0" stroke="#eeeeee" stroke-dasharray="2,2" /><text x="34" y="184.0" font-size="10" fill="#757575" text-anchor="end">0.0</text><line x1="40" y1="110.0" x2="680" y2="110.0" stroke="#eeeeee" stroke-dasharray="2,2" /><text x="34" y="114.0" font-size="10" fill="#757575" text-anchor="end">0.5</text><line x1="40" y1="40.0" x2="680" y2="40.0" stroke="#eeeeee" stroke-dasharray="2,2" /><text x="34" y="44.0" font-size="10" fill="#757575" text-anchor="end">1.0</text><text x="40.0" y="194" font-size="10" fill="#616161" text-anchor="middle">v2_gemini</text><text x="146.7" y="194" font-size="10" fill="#616161" text-anchor="middle">v2_gemini</text><text x="253.3" y="194" font-size="10" fill="#616161" text-anchor="middle">v1_gemini</text><text x="360.0" y="194" font-size="10" fill="#616161" text-anchor="middle">v2_gemini</text><text x="466.7" y="194" font-size="10" fill="#616161" text-anchor="middle">v2_gemini</text><text x="573.3" y="194" font-size="10" fill="#616161" text-anchor="middle">v2_gemini</text><text x="680.0" y="194" font-size="10" fill="#616161" text-anchor="middle">v3_gemini</text><polyline fill="none" stroke="#1565c0" stroke-width="2" points="40.0,49.3 146.7,180.0 253.3,45.6 360.0,49.3 466.7,47.5 573.3,43.7 680.0,41.9" /><circle cx="40.0" cy="49.3" r="3" fill="#1565c0" /><circle cx="146.7" cy="180.0" r="3" fill="#1565c0" /><circle cx="253.3" cy="45.6" r="3" fill="#1565c0" /><circle cx="360.0" cy="49.3" r="3" fill="#1565c0" /><circle cx="466.7" cy="47.5" r="3" fill="#1565c0" /><circle cx="573.3" cy="43.7" r="3" fill="#1565c0" /><circle cx="680.0" cy="41.9" r="3" fill="#1565c0" /><polyline fill="none" stroke="#6a1b9a" stroke-width="2" points="40.0,47.0 146.7,180.0 253.3,42.7 360.0,47.0 466.7,45.4 573.3,44.2 680.0,40.6" /><circle cx="40.0" cy="47.0" r="3" fill="#6a1b9a" /><circle cx="146.7" cy="180.0" r="3" fill="#6a1b9a" /><circle cx="253.3" cy="42.7" r="3" fill="#6a1b9a" /><circle cx="360.0" cy="47.0" r="3" fill="#6a1b9a" /><circle cx="466.7" cy="45.4" r="3" fill="#6a1b9a" /><circle cx="573.3" cy="44.2" r="3" fill="#6a1b9a" /><circle cx="680.0" cy="40.6" r="3" fill="#6a1b9a" /><polyline fill="none" stroke="#2e7d32" stroke-width="2" points="40.0,56.1 146.7,180.0 253.3,55.8 360.0,56.4 466.7,54.8 573.3,48.9 680.0,51.1" /><circle cx="40.0" cy="56.1" r="3" fill="#2e7d32" /><circle cx="146.7" cy="180.0" r="3" fill="#2e7d32" /><circle cx="253.3" cy="55.8" r="3" fill="#2e7d32" /><circle cx="360.0" cy="56.4" r="3" fill="#2e7d32" /><circle cx="466.7" cy="54.8" r="3" fill="#2e7d32" /><circle cx="573.3" cy="48.9" r="3" fill="#2e7d32" /><circle cx="680.0" cy="51.1" r="3" fill="#2e7d32" /></svg></div>
+</body>
+</html>

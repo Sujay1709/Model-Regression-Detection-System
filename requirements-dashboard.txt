@@ -1,0 +1,13 @@
+# Dashboard dependencies. Streamlit is a heavy install (~300MB with
+# its frontend assets) and only the dashboard needs it, so it lives
+# in its own file rather than requirements.txt.
+#
+# Install with:  pip install -r requirements-dashboard.txt
+#
+# Why not in requirements-dev.txt: the test suite doesn't need
+# streamlit, and the dashboard is an end-user feature, not a
+# dev tool. Keeping it separate lets CI install just the test
+# stack and lets dashboard users install just the dashboard.
+
+streamlit>=1.30
+pandas>=2.0

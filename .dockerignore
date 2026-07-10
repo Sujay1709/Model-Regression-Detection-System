@@ -1,0 +1,28 @@
+# Don't ship the venv, the secrets, the run records, or the test cache.
+.venv/
+venv/
+env/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Don't ship prior eval runs or reports - they're regenerated on demand.
+runs/*.json
+runs/REPORT_*.html
+!runs/README.md
+
+# Don't ship the test cache or coverage reports.
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Don't ship the OS or editor cruft.
+.DS_Store
+.idea/
+.vscode/
+
+# Don't ship git internals.
+.git/
+.gitignore

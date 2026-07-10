@@ -1,305 +1,477 @@
-# Model Regression Detection System
+# model-regression-detection
 
-A working system that detects behavioral regressions in an LLM feature when
-the prompt or model changes. Given two eval runs (baseline and candidate),
-it produces a structured diff across four axes and a non-zero exit code on
-regression — so the same tool gates a prompt change in CI that a developer
-runs locally.
+This repo runs an eval for a customer-support email classifier, diffs
+the result against a baseline run record, and gates a prompt change
+based on whether the diff is `ok`, `warning`, or `critical`. It is
+the regression-detection layer for a single LLM feature; the feature
+itself, the prompt versions, and the golden dataset all live in this
+same repo. The eval pipeline uses Google's Gemini 2.5 Flash; the
+regression detector is pure Python and is fully unit-testable offline.
 
-The feature under test is a customer-support email classifier built on
-Google's Gemini 2.5 Flash. The eval harness, the regression detector, the
-golden dataset, and three prompt versions are all in this repo.
+If you are joining the team and need to add cases to the dataset,
+tune the detector, or run an eval against a new prompt, this README
+is the place to start.
 
-## What this project demonstrates
+## Table of contents
 
-- **Versioned prompts as a first-class artifact** — every prompt change is
-  tracked in `prompts/` as YAML, with provenance, examples, and a
-  description of what changed and why.
-- **A versioned golden dataset of hand-curated ground truth** — 75 cases
-  across four categories (billing, technical, account, general), three
-  difficulty tiers, and five edge-case tags (very_short, typos, ambiguous,
-  mixed_language, sarcasm). Cases are designed with deliberate
-  counter-weights and keyword-anchor traps.
-- **A working eval pipeline** that classifies every case, captures
-  latency and token usage per call, scores summaries against ideal
-  references via embedding cosine similarity, and writes a
-  self-describing run record to `runs/`.
-- **A regression detector** (`eval/regression.py`) that diffs two run
-  records across four independent axes — aggregate metrics, per-slice
-  accuracy, per-case pass/fail flips, and latency / cost — and emits a
-  worst-of overall verdict (`regression`, `improvement`,
-  `no_significant_change`, or `insufficient_data`).
-- **Externalized threshold config** (`eval/thresholds.yaml`) so the
-  detector's sensitivity can be tuned without touching Python. Thresholds
-  are operational, not statistical — the right choice at this dataset
-  size, where chi-squared and McNemar's tests lack power.
-- **An offline test suite** (`tests/`) that verifies the regression
-  detector's math against hand-built fixture run records with known
-  deltas. 16 tests, no API calls, no network, runs in ~10ms.
-- **A documented prompt evolution arc** (v1 → v2 → v3) with the actual
-  run records committed to the repo. The diff narrative is in
-  `runs/README.md`.
+- [What is this](#what-is-this)
+- [Repository layout](#repository-layout)
+- [Setup](#setup)
+- [Running the eval](#running-the-eval)
+- [Adding cases to the golden dataset](#adding-cases-to-the-golden-dataset)
+- [Adjusting thresholds](#adjusting-thresholds)
+- [How the regression detector works](#how-the-regression-detector-works)
+- [How the drift detector works](#how-the-drift-detector-works)
+- [CI and the merge gate](#ci-and-the-merge-gate)
+- [Container image](#container-image)
+- [Slack alerts](#slack-alerts)
+- [Architecture decisions](#architecture-decisions)
+- [Open questions](#open-questions)
 
-## The v1 → v2 → v3 story
+## What is this
 
-Three real eval runs against the 75-case v0.2.0 dataset, all on
-gemini-2.5-flash with `temperature=0` for determinism. The full
-narrative is in `runs/README.md`; the headline numbers are:
+The feature under test is `classify_email(email: str) -> Classification`
+in [`classifier.py`](classifier.py). Given a customer email, it
+returns a category (`billing` / `technical` / `account` / `general`)
+and a one-sentence summary. Behavior is fully determined by the email
+text plus a versioned prompt loaded from `prompts/`. The model is a
+parameter, not a constant, so the same eval pipeline sweeps prompt
+versions and model versions with no code change.
 
-| Prompt | Passed | Accuracy | Macro F1 | Mean sim | Total tokens |
-|--------|--------|----------|----------|----------|--------------|
-| v1     | 72/75  | 0.960    | 0.981    | 0.887    | 19,859       |
-| v2     | 73/75  | 0.947    | 0.962    | 0.936    | 37,445       |
-| v3     | 74/75  | 0.987    | 0.995    | 0.921    | 42,249       |
+The eval pipeline is in [`eval/runner.py`](eval/runner.py). It loads
+the prompt, classifies every case in the golden dataset
+([`data/golden_dataset_v0.2.0.json`](data/golden_dataset_v0.2.0.json)),
+embeds the generated summaries for cosine-similarity scoring, and
+writes a timestamped run record to `runs/`. The regression detector
+in [`eval/regression.py`](eval/regression.py) takes two run records
+and produces a four-axis diff with a worst-of overall verdict. The
+HTML report ([`eval/report.py`](eval/report.py)) renders that diff
+as a single self-contained file. The Slack alerter
+([`eval/alert.py`](eval/alert.py)) sends the diff to a configured
+channel. The drift detector ([`eval/drift.py`](eval/drift.py)) flags
+slow deterioration that no single run catches.
 
-**v1** is a zero-shot baseline. Four category definitions, no few-shot
-examples, no tie-break rules. 72/75 cases pass; the three failures are
-documented in `runs/README.md`.
-
-**v2** adds four few-shot examples and three tie-break rules. Net result:
-summary quality jumped 4.9 points because the examples teach the model
-the right register, but a new regression appeared — the account few-shot
-example was a password-reset case that also had a strong technical
-sub-signal, so the model lost its anchor for non-password account
-requests (CASE-0056, an SSO enablement request, drifted to `general`).
-
-**v3** is v2 plus three targeted fixes: the `account` definition now
-explicitly covers SSO, role changes, and team provisioning; the account
-few-shot example was swapped to a clean admin/role case with zero
-boundary overlap with technical or billing; and a new tie-break rule
-makes SSO enablement and team provisioning stay in `account` even when
-the email is conversational. Net result: 74/75 pass, +2.7 points
-accuracy over v1, +1.4 points macro F1, and the only remaining failure
-(CASE-0020) is a generation-budget truncation at the 512-token cap —
-not a prompt issue.
-
-The regression detector confirms the v1→v3 evolution is a clean win
-after `max_total_tokens_increase` was tuned from 1.20× to 2.50× in
-`eval/thresholds.yaml` — a deliberate, data-backed decision documented
-inline in the config.
-
-## The feature under test
-
-A customer support email classifier. Given an email body, it returns:
-
-- a **category** — one of `billing`, `technical`, `account`, `general`
-- a **one-sentence summary** of what the customer wants
-
-It's a single configurable function, `classify_email`, whose behavior is
-fully determined by the email text plus an externally-loaded, versioned
-prompt. That separation is deliberate: regression detection works by
-holding the inputs fixed and varying one thing (prompt version or model),
-then diffing outputs.
-
-```python
-from classifier import load_prompt, classify_email
-
-prompt = load_prompt("v3")                 # load a specific version
-result = classify_email("I was charged twice!", prompt)
-print(result.category, "-", result.summary)
-# -> billing - Customer was charged twice and wants the duplicate refunded.
-```
-
-Every `Classification` carries full provenance: `prompt_version`,
-`model`, `latency_ms`, `prompt_tokens`, `completion_tokens`, and
-`total_tokens`. Any result is traceable to the exact inputs and
-infrastructure that produced it.
-
-## How the Gemini SDK is used
-
-The classifier talks to Google's Gemini API through the official
-`google-genai` Python SDK. Two models are in play:
-
-- **`gemini-2.5-flash`** for classification. Free tier, JSON output mode,
-  `temperature=0` for determinism. The eval pipeline runs 75 cases
-  against this model end-to-end.
-- **`gemini-embedding-001`** for summary similarity scoring. Free tier.
-  The `eval/similarity.py` module embeds the generated and ideal
-  summaries in a single batched request and computes row-wise cosine
-  similarity, avoiding the per-row API call pattern.
-
-The wiring in `classifier.py`:
-
-```python
-from google import genai
-from google.genai import types
-
-client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
-config = types.GenerateContentConfig(
-    system_instruction=prompt.system_prompt,
-    temperature=0,                              # deterministic — key for regression
-    response_mime_type="application/json",      # JSON output mode
-    max_output_tokens=512,                      # raised from 256; see runs/README.md
-)
-response = client.models.generate_content(
-    model="gemini-2.5-flash",
-    contents=prompt.as_gemini_contents(email),  # few-shot demos + the new email
-    config=config,
-)
-```
-
-Three details worth knowing:
-
-1. **Few-shot demos travel as `contents`, not as part of the system
-   prompt.** The Gemini API distinguishes system instructions (passed
-   via `config.system_instruction`) from the conversation history
-   (passed via `contents`). Few-shot examples belong in the history as
-   paired `user` / `model` turns. `Prompt.as_gemini_contents()` handles
-   that formatting.
-
-2. **`response_mime_type="application/json"` is what makes the JSON
-   output mode reliable.** Without it, the model sometimes wraps the
-   JSON in markdown code fences or adds prose. With it, the SDK
-   guarantees the response is a JSON document, which the runner parses
-   directly. The runner's `_coerce_result` then validates the
-   `category` value against `prompt.categories` and surfaces a clear
-   error per row if the model returns something out of space.
-
-3. **Free-tier rate limits are handled by retry-with-backoff**, not by
-   async batching. The runner's `_generate_with_retry` retries on 429
-   / `RESOURCE_EXHAUSTED` with exponential backoff (2s, 4s, 8s, 16s).
-   Async batching would not speed anything up at the 15 RPM free-tier
-   cap; it would just hit the limit faster. Sequential calls with
-   backoff are the right architecture for this throughput ceiling.
-
-4. **Token usage comes from `response.usage_metadata`**, which the SDK
-   exposes as a typed object with `prompt_token_count`,
-   `candidates_token_count`, and `total_token_count`. The runner
-   records all three per row. This is the data that powers the cost
-   axis of the regression detector.
-
-## Versioned prompts
-
-Prompts live in `prompts/` as YAML, one file per version
-(`classifier_<version>.yaml`). Each file contains:
-
-| Field              | Purpose                                          |
-|--------------------|--------------------------------------------------|
-| `version`          | Version id (e.g. `v1`)                            |
-| `timestamp`        | When the version was created (ISO 8601)          |
-| `system_prompt`    | The system instructions                          |
-| `categories`       | Allowed labels (validated against the code)      |
-| `few_shot_examples`| Optional demonstrations, replayed as prior turns |
-| `description`      | What changed and why                             |
-
-Current versions:
-
-- **v1** — zero-shot baseline. No examples. The regression baseline.
-- **v2** — adds four few-shot examples and three tie-break rules, same
-  output contract so diffs against v1 stay meaningful.
-- **v3** — v2 plus explicit SSO/role language in the account
-  definition, a swapped account few-shot example, and a new tie-break
-  rule for SSO enablement. Fixes the CASE-0056 regression introduced
-  by v2.
-
-The label space is declared in each YAML and validated at load time, so
-a prompt version and its label space can't drift apart. Out-of-space
-labels raise rather than pass silently — a regression should surface,
-not hide.
-
-## Layout
+## Repository layout
 
 ```
 model-regression-detection/
-├── prompts/
-│   ├── classifier_v1.yaml
-│   ├── classifier_v2.yaml
-│   └── classifier_v3.yaml
-├── classifier.py            # loader + the classify_email function
-├── data/
-│   ├── dataset.py           # loader + integrity validation
-│   ├── golden_dataset_v0.1.0.json   # 15 seed cases (the original)
-│   └── golden_dataset_v0.2.0.json   # 75 hand-curated cases
+├── prompts/                  # Versioned prompts (v1, v2, v3, ...). One YAML per version.
+├── data/                     # Golden dataset + its loader/validator.
 ├── eval/
-│   ├── metrics.py           # category accuracy, macro-F1, confusion
-│   ├── similarity.py        # embedding-cosine summary scoring
-│   ├── runner.py            # the eval pipeline (one run = one record)
-│   ├── regression.py        # the diff detector (4 axes, worst-of verdict)
-│   └── thresholds.yaml      # externalized threshold config
-├── tests/
-│   ├── _fixtures.py         # 8 hand-crafted run-record pairs
-│   └── test_regression.py   # 16 offline tests, no API calls
-├── scripts/
-│   └── build_dataset_v0_2_0.py   # one-shot dataset extension script
-├── runs/                    # real eval run records + README
-│   ├── BASELINE_v1_2026-07-07.json
-│   ├── CANDIDATE_v2_2026-07-08.json
-│   ├── CANDIDATE_v3_2026-07-08.json
-│   └── README.md
-├── requirements.txt         # runtime: google-genai, pyyaml, numpy, dotenv
-├── requirements-dev.txt     # dev: pytest
-├── .env.example
+│   ├── runner.py             # Classifies every case, writes a run record.
+│   ├── regression.py         # Diffs two run records; four axes, worst-of verdict.
+│   ├── thresholds.yaml       # Externalized threshold config (the only knob to tune).
+│   ├── report.py             # Renders a self-contained HTML diff report.
+│   ├── alert.py              # Posts a Slack Block Kit message.
+│   ├── drift.py              # Rolling-N-run drift detector.
+│   └── run_eval.py           # One-shot orchestrator: eval + diff + report + alert + drift.
+├── runs/                     # Committed run records + HTML reports.
+│   ├── BASELINE_v1_*.json    # Pin these in the README when they're stable.
+│   ├── CANDIDATE_v*_*.json
+│   └── REPORT_*.html
+├── classifier.py             # The feature under test.
+├── tests/                    # 33 offline tests, no API keys, no network.
+├── .github/workflows/eval.yml
+├── Dockerfile
+├── docker-compose.yml
+├── Makefile
 └── README.md
 ```
 
 ## Setup
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-pip install -r requirements-dev.txt   # for tests
+Requires Python 3.12+ and a Gemini API key. Local development is
+the primary mode; Docker is for CI and reproducible runs.
 
+```bash
+git clone https://github.com/Sujay1709/Model-Regression-Detection-System.git
+cd model-regression-detection
+
+# Local venv
+make install                  # or: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -r requirements-dev.txt
+
+# API key
 cp .env.example .env
 # Edit .env to set GEMINI_API_KEY=...
+# Optionally set SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
 
-# Sanity check the classifier on a single case.
-.venv/bin/python classifier.py
-
-# Run the eval against the 75-case golden dataset.
-.venv/bin/python eval/runner.py \
-    --prompt v3 --model gemini-2.5-flash \
-    --dataset data/golden_dataset_v0.2.0.json
-
-# Diff the new run against the v1 baseline.
-.venv/bin/python -m eval.regression \
-    --baseline runs/BASELINE_v1_2026-07-07.json \
-    --candidate runs/<new run record>.json
+# Sanity check
+make test                     # 33 offline tests
+.venv/bin/python classifier.py # smoke test on a single email
 ```
 
-The CLI exits `0` on `no_significant_change` or `improvement`, `1` on
-`regression`, and `2` on `insufficient_data`. That's the integration
-point for CI: a prompt change can't merge if the eval regression
-detector exits non-zero.
+For containerized runs, see [Container image](#container-image).
 
-## Tests
+## Running the eval
+
+The full pipeline (eval + diff + report + Slack + drift) is one
+command. The orchestrator writes a new run record and a new HTML
+report to `runs/`, posts to Slack if `SLACK_WEBHOOK_URL` is set, and
+exits with the right code for CI.
 
 ```bash
-.venv/bin/python -m pytest tests/ -v
-# or, if pytest isn't installed:
-.venv/bin/python tests/test_regression.py
+.venv/bin/python -m eval.run_eval \
+    --prompt v3 --model gemini-2.5-flash \
+    --dataset data/golden_dataset_v0.2.0.json \
+    --baseline runs/BASELINE_v1_2026-07-07.json
 ```
 
-16 tests, all offline. The fixtures in `tests/_fixtures.py` are
-hand-crafted run records with known deltas, so the detector's math is
-auditable by reading the numbers. No API keys required to run the
-tests.
+Useful flags:
 
-## Design notes
+- `--skip-eval` — reuse the most recent run record for the given
+  `(prompt, model)` instead of calling the API. Useful for re-running
+  the diff against a new baseline without spending API calls.
+- `--no-alert` — skip the Slack post. Useful for local dev so you
+  don't spam a real channel.
+- `--no-drift` — skip the drift log update.
+- `--report-url https://...` — set the URL the Slack button links to.
+  Defaults to the local `runs/REPORT_*.html` file path.
 
-- **Operational thresholds, not statistical tests.** At 15–100 cases,
-  chi-squared and McNemar's lack the power to detect a 5% shift
-  reliably. The detector uses operational thresholds
-  (`eval/thresholds.yaml`) applied to relative deltas across four
-  independent axes. The point is: did this run look like the last run?
-  If not, look harder. The thresholds themselves are tuned from data,
-  not from a textbook.
-- **The detector is a pure data transform.** It takes two run records
-  and returns a `RegressionReport`. No LLM calls, no network. That's
-  why it can be unit-tested offline against fixture run records and
-  used as a CI gate without API access.
-- **The label space lives with the prompt.** `categories` is declared
-  in each YAML and validated at load time, so a prompt version and
-  its label space can't drift apart. Out-of-space labels raise rather
-  than pass silently — a regression should surface, not hide.
-- **Model is a parameter**, so the same prompt can be swept across
-  models for cross-model regression checks, not just across prompt
-  versions.
-- **The loader has no API dependency** (the SDK is imported lazily),
-  so prompt tooling and the dataset validator can run without network
-  access.
-- **Per-row provenance is the whole point.** Every row in a run
-  record carries the input, expected and predicted category, the
-  ideal and generated summaries, the similarity score, the latency,
-  and the token counts. The regression detector consumes this
-  directly; nothing is recomputed.
+The exit codes are part of the contract:
+
+| code | meaning                                                  |
+|------|----------------------------------------------------------|
+| 0    | ok — no significant change                               |
+| 10   | warning — soft signal; review recommended                |
+| 20   | critical — hard regression; merge gate fails             |
+| 2    | insufficient_data — n_cases below `min_cases_for_alert`  |
+| 3    | error — missing baseline, missing dataset, etc.          |
+
+A typical CI gate is `if [ $? -ge 20 ]; then exit 1; fi`. A typical
+notification gate is `if [ $? -ge 10 ]; then notify "$SEVERITY"; fi`.
+
+## Adding cases to the golden dataset
+
+The dataset is the source of truth for what the classifier should
+do. Cases are hand-curated; we never populate them with LLM output.
+The loader ([`data/dataset.py`](data/dataset.py)) validates every
+field and refuses to load a malformed file.
+
+To add cases:
+
+1. Open [`data/golden_dataset_v0.2.0.json`](data/golden_dataset_v0.2.0.json).
+2. Add new cases to the `cases` array, after the existing entries.
+   Each case needs:
+   - `id` — stable, never reused; format `CASE-<4-digit-zero-padded-int>`.
+   - `input` — verbatim customer email (preserve typos and casing).
+   - `expected_category` — one of `billing`, `technical`, `account`, `general`.
+   - `ideal_summary` — the one-sentence summary you want the model
+     to produce. The eval embeds this and computes cosine similarity.
+   - `expected_difficulty` — `easy` / `medium` / `hard`.
+   - `edge_case_tags` — list; valid tags are `none`, `ambiguous`,
+     `very_short`, `typos`, `mixed_language`, `sarcasm`.
+   - `notes` — why this case matters. The detector doesn't read this,
+     but a future engineer reading the dataset will.
+3. Bump the version. The dataset file becomes
+   `data/golden_dataset_v0.3.0.json` and `dataset_version` in the
+   JSON is `0.3.0`.
+4. Validate:
+
+   ```bash
+   .venv/bin/python -m data.dataset        # lint the new file
+   .venv/bin/python -m pytest tests/ -v    # tests still pass
+   ```
+
+5. Run the eval against the new dataset:
+
+   ```bash
+   .venv/bin/python eval/runner.py \
+       --prompt v3 --model gemini-2.5-flash \
+       --dataset data/golden_dataset_v0.3.0.json
+   ```
+
+A few design rules the dataset enforces, deliberately:
+
+- **One category per case.** Multi-intent emails (a billing issue
+  *and* an account issue) get a single `expected_category` and a
+  `notes` field explaining the tie-break.
+- **Difficulty and edge tags are independent.** An `easy` case can
+  still have `sarcasm` tag. A `hard` case can have `none` tag. The
+  detector uses both dimensions to slice results.
+- **Cases are designed with counter-weights.** `CASE-0006` and
+  `CASE-0007` look almost identical but expect different categories
+  (`cancel my subscription` → billing, `delete my account` → account).
+  These pairs are how the eval catches routing regressions.
+
+## Adjusting thresholds
+
+The detector is operational, not statistical. Every threshold is in
+[`eval/thresholds.yaml`](eval/thresholds.yaml) and the detector reads
+it on every run. Tune the values to change sensitivity; no Python
+change needed.
+
+Thresholds are two-tier. A `warn_*` key is a soft signal (the
+detector still returns a verdict, the Slack alert uses the warning
+emoji, CI exits with 10). A `critical_*` key is a hard stop (CI
+exits with 20, the alert uses the critical emoji, the merge gate
+fails).
+
+The current defaults and why we picked them:
+
+| key                          | value | rationale                                                                  |
+|------------------------------|-------|----------------------------------------------------------------------------|
+| `warn_category_accuracy_drop`| 0.03  | 3pp ≈ 2 cases at 75. Smallest delta with any confidence.                   |
+| `critical_category_accuracy_drop` | 0.08 | 8pp ≈ 6 cases at 75. Above run-to-run noise.                       |
+| `warn_macro_f1_drop`         | 0.03  | Same as accuracy. Macro F1 is more honest across imbalanced categories.   |
+| `warn_latency_p95_increase`  | 1.30  | 30% slower. Free-tier noise is ~15-25% so 30% is the smallest signal.      |
+| `critical_latency_p95_increase` | 2.00 | 2x slower. Almost always a real change.                                |
+| `warn_slice_accuracy_drop`   | 0.08  | 8pp drop in any slice. The slice axis is the early warning amplifier.      |
+| `drift_window`               | 7     | Roughly 2 months of weekly runs.                                          |
+| `warn_drift_drop`            | 0.02  | 2pp drop in rolling 7-run avg. Catches 0.3pp/week drift.                   |
+| `min_cases_for_alert`        | 5     | Below 5 cases, "the average" is just the most recent value.               |
+| `min_cases_for_slice_eval`   | 3     | Below 3 cases, one flipped row = 33pp noise.                              |
+
+When the dataset grows past 200 cases, drop `warn_*` to 0.02 and
+keep `critical_*` at 0.05. With a larger sample, the warn band can
+be tighter without picking up noise.
+
+## How the regression detector works
+
+The detector takes two run records (baseline and candidate) and
+produces a `RegressionReport` with four independent axes:
+
+- **aggregate** — overall category accuracy, macro F1, and summary
+  similarity, with the candidate minus baseline delta on each. The
+  verdict is the worst of the per-metric severity classifications.
+- **slices** — per-difficulty and per-tag accuracy. The slice axis
+  is the early warning for hidden regressions: aggregate can stay
+  flat while one slice collapses.
+- **flips** — which specific case IDs went from pass to fail or
+  fail to pass. Three or more pass-to-fail flips with no offsetting
+  fail-to-pass flips is a regression; the net improvement check
+  requires a 2:1 asymmetry to upgrade an improvement verdict.
+- **latency** — p50 / p95 latency and total token usage. Token cost
+  is part of the contract now: a prompt that costs 2x more tokens
+  for a 1pp accuracy gain is not a free lunch.
+
+The overall verdict is the worst-of: regression on any one axis
+makes the run a regression. The overall severity is the worst-of
+the per-axis severities (ok / warning / critical). Improvements on
+one axis never mask regressions elsewhere.
+
+Two design choices worth knowing about:
+
+- **Thresholds are not statistical tests.** We use operational
+  thresholds, not chi-squared or McNemar's. At 15-100 cases, the
+  statistical tests lack the power to detect a 5pp shift reliably
+  — they would give false confidence. The right question at this
+  dataset size is "did this run look like the last run?", not
+  "is this difference significant at p<0.05?".
+- **The detector is a pure data transform.** No LLM calls, no
+  network. That's why the test suite can verify its math offline
+  against hand-built run records with known deltas.
+
+## How the drift detector works
+
+The drift detector ([`eval/drift.py`](eval/drift.py)) looks at a
+rolling window of N runs (default 7) and fires when the average
+category accuracy drops by more than the configured threshold vs the
+oldest entry in the window. The point is to catch gradual
+deterioration: a prompt that drifts by 0.3pp per week for 10 weeks
+won't trip any single-run alert, but the cumulative 3pp drop is
+real and easy to miss in a sea of `no_significant_change` verdicts.
+
+The drift log lives at [`eval/drift_log.json`](eval/drift_log.json).
+It's append-only and idempotent on `(timestamp, prompt, model)`,
+so CI re-runs don't double-record. The orchestrator appends on
+every run. With a weekly cadence and a 7-run window, you get a
+"slow drift" verdict that fires roughly every two months if a
+prompt is genuinely drifting.
+
+The drift signal is independent of the per-run verdict. A run can
+pass the per-run check but still fail the drift check; the
+combined verdict in the orchestrator is the worst of the two.
+
+## CI and the merge gate
+
+The eval runs on every PR that touches a relevant file (the prompt
+directory, the dataset, the detector modules, or this workflow).
+The workflow is in [`.github/workflows/eval.yml`](.github/workflows/eval.yml).
+
+The job:
+
+1. Runs the offline test suite. If the detector is broken, the PR
+   fails before the eval even runs.
+2. Determines the prompt version to test from the PR title. The
+   convention is `prompt: vN - <description>`. If the title is
+   silent, it defaults to `v3`.
+3. Runs the eval against the golden dataset using the PR's prompt
+   changes. Reuses the committed v1 baseline at
+   `runs/BASELINE_v1_2026-07-07.json`.
+4. Posts a summary comment on the PR. The comment is updated in
+   place across pushes (no spam). The full HTML report is uploaded
+   as a workflow artifact, downloadable from the PR's checks page.
+5. Fails the check if the combined severity is `critical`. Warnings
+   post the comment but allow the merge; the comment is the
+   review record.
+
+Required secrets (configured in the repo's GitHub Settings → Secrets
+and variables → Actions):
+
+- `GEMINI_API_KEY` — the same key you use locally. The free tier
+  is enough for one eval per PR.
+- `SLACK_WEBHOOK_URL` — optional. If unset, the orchestrator
+  skips the Slack post (it's a no-op, not an error). The PR
+  comment is the notification for the PR context.
+
+## Container image
+
+A multi-stage `Dockerfile` packages the eval pipeline into a slim
+image. The default command runs `python -m eval.run_eval` against
+the v1 baseline. Override with `docker run ... <args>` to run any
+of the other entry points.
+
+```bash
+# Build
+docker build -t model-regression-detection:local .
+
+# Run with env vars from .env
+docker run --rm --env-file .env \
+    -v "$PWD/runs:/app/runs" \
+    model-regression-detection:local
+
+# Or use docker-compose for the same thing with a cleaner CLI
+docker compose run --rm eval
+```
+
+The env var contract:
+
+| variable             | required | purpose                                                |
+|----------------------|----------|--------------------------------------------------------|
+| `GEMINI_API_KEY`     | yes      | Gemini API key                                         |
+| `SLACK_WEBHOOK_URL`  | no       | Slack incoming webhook (orchestrator skips if unset)  |
+| `DRIFT_LOG_PATH`     | no       | Override the default `eval/drift_log.json` location    |
+| `THRESHOLDS_PATH`    | no       | Override the default `eval/thresholds.yaml` location   |
+| `BASELINE_RUN`       | no       | Override the default baseline filename                 |
+
+## Slack alerts
+
+The alerter ([`eval/alert.py`](eval/alert.py)) posts a Block Kit
+message when the orchestrator finishes. The message is structured
+for an on-call reader: severity emoji in the header, a color bar
+on the left, headline deltas as a 2x2 grid, the cases that flipped
+as a bulleted list, the reasons, and a button linking to the full
+HTML report.
+
+The alerter is a no-op when `SLACK_WEBHOOK_URL` is unset, so the
+rest of the pipeline runs unchanged in environments without a
+webhook configured (CI without Slack, local dev, unit tests).
+
+To preview the message without sending:
+
+```bash
+.venv/bin/python eval/alert.py \
+    --baseline runs/BASELINE_v1_2026-07-07.json \
+    --candidate runs/CANDIDATE_v3_2026-07-08.json \
+    --report runs/REPORT_v1_vs_v3.html --dry-run
+```
+
+## Architecture decisions
+
+A few decisions that weren't obvious and are worth recording so the
+next person doesn't re-litigate them.
+
+**Why no async batching on the LLM calls?** The free-tier Gemini
+API caps at 15 RPM. Async batching doesn't speed anything up at
+that ceiling; it just hits the rate limit faster and creates more
+concurrent 429 retries. Sequential calls with exponential backoff
+on 429 are the right architecture for this throughput. Async
+becomes meaningful at 100+ RPM on a paid tier.
+
+**Why operational thresholds instead of statistical tests?** At
+15-100 cases, chi-squared and McNemar's lack the power to detect
+a 5pp shift reliably. The operational thresholds in
+`eval/thresholds.yaml` are the values a practitioner would set
+from experience with the dataset. The point of the detector is
+"did this run look like the last run?", not "is this difference
+significant at p<0.05?". With a 200+ case dataset, this can be
+revisited.
+
+**Why two severity tiers (warn/critical) instead of one?** The
+on-call reader needs to distinguish "this is worth a look" from
+"this is definitely broken". The CI gate can enforce one and
+notify on the other. A single threshold conflates the two signals
+and trains people to ignore the alert.
+
+**Why is the regression detector a pure data transform?** No LLM
+calls, no network. That's why the test suite verifies its math
+offline against hand-built run records with known deltas. The
+detector is the part of the system we cannot afford to be wrong
+about; testing it offline is the highest-value test coverage we
+can have.
+
+**Why an externalized threshold config?** Tunes by PM, on-call
+engineer, or domain expert don't require code changes. The
+detector reads `eval/thresholds.yaml` on every run, so a config
+change takes effect on the next eval — no redeploy, no rebuild.
+
+**Why commit the run records to the repo?** Reproducibility. The
+detector is deterministic given the same inputs; a committed run
+record lets any future engineer reproduce the diff that produced
+a given verdict. It also makes the eval system self-describing:
+the repo contains the prompts, the dataset, the detector, *and*
+the data that produced the headlines in the README.
+
+**Why a multi-stage Docker build?** The Python SDK + numpy + yaml
+is around 250MB installed. The multi-stage build produces a
+runtime image around 180MB. We avoid `python:3.12-alpine` because
+numpy and the Google SDK don't ship musllinux wheels; alpine would
+force a source build of numpy, adding 5+ minutes to the build.
+
+**Why run as a non-root user inside the container?** Defense in
+depth. The eval writes to `/app/runs/`, which the non-root user
+owns. If a dependency ever exploits a path traversal, the blast
+radius is contained.
+
+## Open questions
+
+- **LLM-as-judge.** The detector currently scores summaries by
+  cosine similarity to a hand-written reference. An LLM judge
+  would be a richer signal but doubles the API cost per run and
+  introduces a new regression surface (the judge can drift). Worth
+  adding as an optional enrichment pass on runs you care about,
+  not as a default.
+- **Cross-model benchmarks.** The eval pipeline already supports
+  `--model <anything>`. A real benchmark of Gemini 2.5 Flash vs
+  Claude vs GPT-4o-mini on the 75-case dataset is a separate
+  artifact, not a code change.
+- **Dataset expansion past 100 cases.** At 200+ cases the
+  statistical-power argument flips and chi-squared becomes
+  viable. The threshold config is the place to start; revisit
+  `min_cases_for_alert` and the per-metric warn/critical bands.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
+
+## Dashboard
+
+A Streamlit dashboard reads the same files the CLI does and renders
+them as a web UI. It is read-only: the dashboard never writes to
+`runs/`, never posts to Slack, never calls the LLM. To run an eval,
+use `make eval`. To browse runs, use the dashboard.
+
+```bash
+pip install -r requirements-dashboard.txt
+make dashboard                # serves on http://localhost:8501
+```
+
+Pages:
+
+1. **Overview** — headline numbers for the latest run, the v1 -> latest
+   diff (if both exist), dataset summary, drift summary.
+2. **Runs** — the timeline of every run record with sortable columns,
+   a dropdown to drill into any single run, plus the per-slice table
+   and confusion matrix from the run record.
+3. **Diff** — pick any two runs from the dropdowns, get the same
+   four-axis diff the CLI produces, plus the regressed-cases table
+   and the reasons.
+4. **Drift** — the rolling-N-run accuracy chart over time, with a
+   table of the raw drift log entries.
+5. **Dataset** — the golden dataset with filters by category,
+   difficulty, and edge tag, plus a per-case detail expander.
+
+The dashboard is optional. The eval pipeline and the CI workflow
+do not require it. The `tests/test_dashboard_smoke.py` suite
+exercises the dashboard's data layer offline so the contract
+between the dashboard and the rest of the system is locked.

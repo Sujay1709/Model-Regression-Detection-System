@@ -6,6 +6,16 @@ __pycache__/
 venv/
 env/
 
+# Type-checker / IDE caches
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg
+build/
+dist/
+
 # Secrets — never commit your API key
 .env
 *.key
@@ -14,10 +24,3 @@ env/
 .DS_Store
 .idea/
 .vscode/
-
-# Coverage / build artifacts
-.coverage
-htmlcov/
-*.egg
-build/
-dist/
